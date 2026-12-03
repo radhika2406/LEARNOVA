@@ -18,7 +18,9 @@ import Recommendations from "./pages/Recommendations";
 import Profile from "./pages/Profile";
 import LearningPath from "./pages/LearningPath";
 import AITutor from "./pages/AITutor";
+import LearnerAnalytics from "./pages/LearnerAnalytics";
 import CategoryCourses from "./pages/CategoryCourses";
+import DiagnosticAssessment from "./pages/DiagnosticAssessment";
 
 import { ThemeProvider } from "./ThemeContext";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -64,6 +66,14 @@ function App() {
               <Route
                 path="/onboarding/preferences"
                 element={<OnboardingPreferences />}
+              />
+              <Route
+                path="/learner-analytics"
+                element={<LearnerAnalytics />}
+              />
+              <Route
+                path="/diagnostic-assessment"
+                element={<DiagnosticAssessment />}
               />
 
               <Route path="/dashboard" element={<Dashboard />} />
