@@ -14,5 +14,6 @@ class TopicResponse(BaseModel):
     description: str | None
     course_id: int
     sequence_number: int
+    source_topic_id: str | None = None
 
     model_config = {"from_attributes": True}

@@ -1,15 +1,18 @@
 from logging.config import fileConfig
 
+
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
-import app.models
 
 from alembic import context
 
 import sys
 from pathlib import Path
 
+# Add the backend directory before importing app modules.
 sys.path.append(str(Path(__file__).resolve().parents[1]))
+
+import app.models
 
 from app.db.database import Base, DATABASE_URL
 

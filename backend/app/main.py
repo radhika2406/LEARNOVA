@@ -15,8 +15,13 @@ from app.routers import dashboard
 from app.routers import recommendation
 from app.routers import learning_path
 from app.routers import ai_tutor
+from app.routers import ai_learner_analysis
+from app.routers import ai_progress
+from app.routers import diagnostic_assessment
+from app.routers import exam
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
+from app.routers import targeted_revision
 
 app = FastAPI(title="Personalized AI Learning System")
 UPLOADS_DIR = Path(__file__).resolve().parent.parent / "uploads"
@@ -52,6 +57,11 @@ app.include_router(dashboard.router)
 app.include_router(recommendation.router)
 app.include_router(learning_path.router)
 app.include_router(ai_tutor.router)
+app.include_router(ai_learner_analysis.router)
+app.include_router(ai_progress.router)
+app.include_router(diagnostic_assessment.router)
+app.include_router(exam.router)
+app.include_router(targeted_revision.router)
 
 @app.get("/")
 def root():

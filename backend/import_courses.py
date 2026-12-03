@@ -4,6 +4,17 @@ import json
 import sys
 from pathlib import Path
 
+# Make the original curriculum validator available when
+# this script is launched from the backend directory.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from assessment.question_management.validator import (
+    validate_all_courses,
+)
+
 from sqlalchemy.orm import Session
 
 from app.db.database import SessionLocal
@@ -226,6 +237,16 @@ def load_course(folder: Path):
 # --------------------------------------------------
 
 def load_all_courses():
+    # Validate the complete registered curriculum before
+    # applying importer-specific database field checks.
+    valid, errors, _ = validate_all_courses()
+
+    if not valid or errors:
+        details = "\n".join(str(error) for error in errors)
+        raise ValueError(
+            "Curriculum validation failed:\n" + details
+        )
+
     if not ROOT.is_dir():
         raise FileNotFoundError(
             f"Course source directory not found: {ROOT}"
@@ -259,121 +280,248 @@ def load_all_courses():
 # --------------------------------------------------
 
 def import_courses(db: Session, courses: list):
-    for data in courses:
+    """Synchronize validated curriculum without deleting existing records.
 
-        # Get or create category
-        category = (
-            db.query(Category)
-            .filter(
-                Category.category_code == data["category_code"]
+    The caller owns the transaction. Existing assessment questions
+    are immutable here because historical answers reference them.
+    """
+
+    def find_unique(model, label, *conditions):
+        matches = db.query(model).filter(*conditions).all()
+
+        if len(matches) > 1:
+            raise ValueError(
+                f"Ambiguous existing curriculum record: {label}"
             )
-            .first()
+
+        return matches[0] if matches else None
+
+    def synchronize_fields(record, values):
+        changed = False
+
+        for field, value in values.items():
+            if getattr(record, field) != value:
+                setattr(record, field, value)
+                changed = True
+
+        return changed
+
+    # Reject direct calls with payloads that differ from the
+    # currently validated registered curriculum.
+    validated = load_all_courses()
+
+    if courses != validated:
+        raise ValueError(
+            "Import payload differs from validated curriculum."
         )
 
-        if not category:
+    for name in TOTALS:
+        TOTALS[name] = 0
+
+    updated_courses = 0
+    updated_topics = 0
+
+    for data in courses:
+
+        category = find_unique(
+            Category,
+            data["category_code"],
+            Category.category_code == data["category_code"]
+        )
+
+        if category is None:
             category = Category(
                 category_code=data["category_code"],
                 name=data["category_name"],
             )
+
             db.add(category)
             db.flush()
 
-        # Skip an already imported course
-        existing_course = (
-            db.query(Course)
-            .filter(
-                Course.course_code == data["course_code"]
-            )
-            .first()
+        course = find_unique(
+            Course,
+            data["course_code"],
+            Course.course_code == data["course_code"]
         )
 
-        if existing_course:
-            print(
-                f"SKIPPED existing course: "
-                f"{data['course_code']}"
+        course_values = {
+            "title": data["title"],
+            "description": data["description"],
+            "category_id": category.id,
+            "prerequisites": data["prerequisites"],
+            "checkpoints": data["checkpoints"],
+        }
+
+        if course is None:
+
+            course = Course(
+                course_code=data["course_code"],
+                **course_values
             )
-            continue
 
-        course = Course(
-            course_code=data["course_code"],
-            title=data["title"],
-            description=data["description"],
-            category_id=category.id,
-            prerequisites=data["prerequisites"],
-            checkpoints=data["checkpoints"],
-        )
+            db.add(course)
+            db.flush()
 
-        db.add(course)
-        db.flush()
+            TOTALS["courses"] += 1
 
-        # Create topics and their quizzes
+        else:
+
+            if synchronize_fields(course, course_values):
+                updated_courses += 1
+
         topic_map = {}
 
         for topic_data in data["topics"]:
-            topic = Topic(
-                title=topic_data["title"],
-                description=topic_data["description"],
-                course_id=course.id,
-                sequence_number=topic_data["sequence_number"],
-                source_topic_id=topic_data["source_topic_id"],
-                difficulty_level=topic_data["difficulty_level"],
-                subtopics=topic_data["subtopics"],
-                prerequisites=topic_data["prerequisites"],
+
+            source_id = topic_data["source_topic_id"]
+
+            topic = find_unique(
+                Topic,
+                f"{data['course_code']}/{source_id}",
+                Topic.course_id == course.id,
+                Topic.source_topic_id == source_id
             )
 
-            db.add(topic)
-            db.flush()
-
-            topic_map[topic_data["source_topic_id"]] = {
-                "id": topic.id,
-                "title": topic.title,
-                "description": topic.description,
+            topic_values = {
+                "title": topic_data["title"],
+                "description": topic_data["description"],
+                "sequence_number": topic_data["sequence_number"],
+                "difficulty_level": topic_data["difficulty_level"],
+                "subtopics": topic_data["subtopics"],
+                "prerequisites": topic_data["prerequisites"],
             }
 
-            quiz = Quiz(
-                title=f"{topic.title} Quiz",
-                description=(
-                    f"Assessment for {topic.title}"
-                ),
-                topic_id=topic.id,
+            if topic is None:
+
+                # Do not silently create a second topic when
+                # an existing legacy record lacks a stable ID.
+                existing_topics = (
+                    db.query(Topic)
+                    .filter(Topic.course_id == course.id)
+                    .all()
+                )
+
+                if any(
+                    item.source_topic_id in (None, "")
+                    for item in existing_topics
+                ):
+                    raise ValueError(
+                        f"Unmapped legacy topic in "
+                        f"{data['course_code']}; "
+                        "manual reconciliation required."
+                    )
+
+                topic = Topic(
+                    course_id=course.id,
+                    source_topic_id=source_id,
+                    **topic_values
+                )
+
+                db.add(topic)
+                db.flush()
+
+                TOTALS["topics"] += 1
+
+            else:
+
+                if synchronize_fields(topic, topic_values):
+                    updated_topics += 1
+
+            quiz = find_unique(
+                Quiz,
+                f"quiz for {data['course_code']}/{source_id}",
+                Quiz.topic_id == topic.id
             )
 
-            db.add(quiz)
-            db.flush()
+            if quiz is None:
 
-            topic_map[topic_data["source_topic_id"]][
-                "quiz_id"
-            ] = quiz.id
+                quiz = Quiz(
+                    title=f"{topic.title} Quiz",
+                    description=f"Assessment for {topic.title}",
+                    topic_id=topic.id,
+                )
 
-            TOTALS["topics"] += 1
-            TOTALS["quizzes"] += 1
+                db.add(quiz)
+                db.flush()
 
-        # Create questions
+                TOTALS["quizzes"] += 1
+
+            topic_map[source_id] = quiz.id
+
         for row in data["questions"]:
-            topic_info = topic_map[row["topic"].strip()]
 
-            question = Question(
-                quiz_id=topic_info["quiz_id"],
-                question_text=row["question"].strip(),
-                option_a=row["option_a"].strip(),
-                option_b=row["option_b"].strip(),
-                option_c=row["option_c"].strip(),
-                option_d=row["option_d"].strip(),
-                correct_option=row["correct"].strip().upper(),
-                source_question_id=row["question_id"].strip(),
-                difficulty_level=row["difficulty"].strip().lower(),
-                explanation=row["explanation"].strip(),
+            source_id = row["question_id"].strip()
+            quiz_id = topic_map[row["topic"].strip()]
+
+            question = find_unique(
+                Question,
+                source_id,
+                Question.source_question_id == source_id
             )
 
-            db.add(question)
-            TOTALS["questions"] += 1
+            question_values = {
+                "quiz_id": quiz_id,
+                "question_text": row["question"].strip(),
+                "option_a": row["option_a"].strip(),
+                "option_b": row["option_b"].strip(),
+                "option_c": row["option_c"].strip(),
+                "option_d": row["option_d"].strip(),
+                "correct_option": row["correct"].strip().upper(),
+                "difficulty_level": row["difficulty"].strip().lower(),
+                "explanation": row["explanation"].strip(),
+            }
 
-        TOTALS["courses"] += 1
+            if question is None:
+
+                existing_questions = (
+                    db.query(Question)
+                    .filter(Question.quiz_id == quiz_id)
+                    .all()
+                )
+
+                if any(
+                    item.source_question_id in (None, "")
+                    for item in existing_questions
+                ):
+                    raise ValueError(
+                        f"Unmapped legacy question in quiz "
+                        f"{quiz_id}; manual reconciliation required."
+                    )
+
+                question = Question(
+                    source_question_id=source_id,
+                    **question_values
+                )
+
+                db.add(question)
+                db.flush()
+
+                TOTALS["questions"] += 1
+
+            else:
+
+                differences = [
+                    field
+                    for field, value in question_values.items()
+                    if getattr(question, field) != value
+                ]
+
+                if differences:
+                    raise ValueError(
+                        f"Existing question conflict: {source_id}; "
+                        f"fields: {', '.join(differences)}. "
+                        "Manual reconciliation required."
+                    )
+
+        db.flush()
 
         print(
             f"PREPARED: {data['course_code']} - "
             f"{data['title']}"
         )
+
+    print(f"Courses updated: {updated_courses}")
+    print(f"Topics updated: {updated_topics}")
 
 
 # --------------------------------------------------

@@ -58,6 +58,10 @@ def update_learning_progress(
 
     progress.status = new_status
 
+    # Material completion records learning progress only.
+    # AI activities require their own completion evidence or
+    # an explicit recommendation status update.
+
     db.commit()
     db.refresh(progress)
 

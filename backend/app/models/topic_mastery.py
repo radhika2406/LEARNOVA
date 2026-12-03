@@ -40,3 +40,15 @@ class TopicMastery(Base):
         DateTime(timezone=True),
         nullable=True
     )
+
+    diagnostic_score: Mapped[float | None] = mapped_column(
+    Float,
+        nullable=True
+    )
+
+    quiz_score_sum: Mapped[float] = mapped_column(
+        Float,
+        default=0.0,
+        server_default="0",
+        nullable=False
+    )

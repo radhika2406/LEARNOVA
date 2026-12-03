@@ -14,3 +14,8 @@ from app.models.course_enrollment import CourseEnrollment
 from app.models.recommendation import Recommendation
 from app.models.ai_conversation import AIConversation
 from app.models.ai_message import AIMessage
+from app.models.diagnostic_assessment import DiagnosticAssessment
+from app.models.exam_attempt import ExamAttempt
+from app.models.learner_analysis_snapshot import LearnerAnalysisSnapshot
+from app.models.targeted_revision_attempt import TargetedRevisionAttempt
+from app.models.targeted_revision_answer import TargetedRevisionAnswer

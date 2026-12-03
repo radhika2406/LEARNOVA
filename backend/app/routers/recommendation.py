@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 from app.db.database import get_db
 from app.models.user import User
+from app.services.ai_study_plan_service import generate_ai_study_plan
 from app.core.security import get_current_user
 from app.schemas.recommendation import (
     RecommendationCreate,
@@ -14,7 +15,8 @@ from app.services.recommendation_service import (
     get_user_recommendations,
     get_recommendation_by_id,
     update_recommendation_status,
-    generate_user_recommendations,
+    RecommendationStatusConflict,
+    RecommendationCreationConflict,
 )
 
 router = APIRouter(
@@ -39,11 +41,17 @@ def create_new_recommendation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return create_recommendation(
-        db,
-        current_user.id,
-        recommendation_data,
-    )
+    try:
+        return create_recommendation(
+            db,
+            current_user.id,
+            recommendation_data,
+        )
+    except RecommendationCreationConflict as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        ) from error
 
 
 @router.get(
@@ -59,21 +67,30 @@ def list_my_recommendations(
         current_user.id,
     )
 
-@router.post("/generate")
-def generate_recommendations(
+
+@router.post("/generate", deprecated=True)
+@router.post("/generate-study-plan")
+def generate_my_ai_study_plan(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    recommendations = generate_user_recommendations(
-        db,
-        current_user.id,
-    )
+    try:
+        return generate_ai_study_plan(
+            db=db,
+            user_id=current_user.id,
+        )
 
-    return {
-        "message": "Recommendations generated successfully",
-        "generated_count": len(recommendations),
-        "recommendations": recommendations,
-    }
+    except LookupError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        )
 
 @router.get(
     "/{recommendation_id}",
@@ -121,8 +138,15 @@ def update_my_recommendation_status(
             detail="Recommendation not found",
         )
 
-    return update_recommendation_status(
-        db,
-        recommendation,
-        status_data.status,
-    )
+    try:
+        return update_recommendation_status(
+            db,
+            recommendation,
+            status_data.status,
+        )
+
+    except RecommendationStatusConflict as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        ) from error
