@@ -63,11 +63,28 @@ def from_backend_format(
     A mastery record may also provide source_topic_id directly.
     """
 
-    learner_id = str(
-        learner_profile.get("user_id")
-        or learner_profile.get("id")
-        or "learner_01"
-    )
+    # A backend learner identity must refer to the user,
+    # not the learner profile record or a default learner.
+    raw_user_id = learner_profile.get("user_id")
+
+    if isinstance(raw_user_id, bool):
+        raise ValueError("user_id must be a positive integer.")
+
+    if isinstance(raw_user_id, int):
+        user_id = raw_user_id
+    elif (
+        isinstance(raw_user_id, str)
+        and raw_user_id.strip().isascii()
+        and raw_user_id.strip().isdigit()
+    ):
+        user_id = int(raw_user_id.strip())
+    else:
+        raise ValueError("user_id must be a positive integer.")
+
+    if user_id <= 0:
+        raise ValueError("user_id must be a positive integer.")
+
+    learner_id = str(user_id)
 
     daily_minutes_value = learner_profile.get("daily_study_minutes")
     if daily_minutes_value is None:
@@ -162,8 +179,21 @@ def from_backend_format(
         if score is None:
             score = item.get("score")
 
+        # Validate the original value before numeric conversion.
+        if score is not None:
+            if (
+                isinstance(score, bool)
+                or not isinstance(score, (int, float))
+                or not 0 <= score <= 100
+            ):
+                raise ValueError(
+                    "Mastery score must be a number between 0 and 100."
+                )
+
+            score = float(score)
+
         topics_dict[ai_topic_id] = {
-            "score": float(score) if score is not None else None
+            "score": score
         }
 
     return {

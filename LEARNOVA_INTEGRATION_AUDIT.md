@@ -2063,3 +2063,1778 @@ targeted revision submission and final end-to-end acceptance.
 
 A9.8 - Learner profile and input contract integration.
 
+
+
+## A9.8.7 - Profile and Input Contract Checkpoint
+
+Recorded: 2026-12-04T23:56:25.183508
+
+Backend Git HEAD: dba7f7b8595f1223cbb8f1267de6b87db798d10d
+
+### Scope
+
+Profile validation, backend/AIML identity contracts,
+mastery score validation, password hashing dependency,
+quiz service validation and authenticated regression.
+
+### Discovery and reproduction
+
+- A9.8.1: targeted profile and configuration audit.
+- A9.8.2: 332 reported runtime assertions;
+  identity, duration, null update and score defects examined.
+- A9.8.5A: 21 complete sources, 9 consumer files,
+  23 consumer references and 120 protected files.
+
+### Verified corrections
+
+- AUD005: outgoing adapter rejects invalid learner IDs.
+  Incoming backend adapter requires explicit positive
+  user_id and no longer falls back to profile ID or
+  learner_01. Ordinary ASCII numeric strings remain valid.
+  Standalone symbolic AIML identifiers remain supported
+  outside the backend adapter.
+
+- AUD007: original profile validator duration range
+  aligned from 10-480 to 1-1440 minutes.
+  Shared constants and general planner budget behavior
+  remain unchanged, including zero-budget support.
+
+- AUD015: original profile validator compatibility
+  verified across 12 courses and three learner levels.
+  Direct backend runtime adoption remains pending.
+  Existing backend level normalization preserved.
+
+- AUD033: pwdlib[argon2]==0.3.1 declared in requirements.
+  Installed Argon2id hashing and verification passed.
+  Clean-environment installation remains pending.
+
+- AUD034: legacy maintenance script correction deferred.
+  Hardcoded identifiers remain a known maintenance risk.
+  Neither maintenance script was executed or modified.
+
+- AUD040: four mandatory profile fields reject explicit
+  null PATCH values. Omission remains supported.
+  Runtime validation is stricter than the unchanged
+  nullable generated schema for these fields.
+
+- AUD041: boolean and invalid integer profile inputs
+  rejected. Nullable optional course_id preserved.
+
+- AUD043: direct quiz service validates selected_option
+  against A, B, C and D before creating attempts.
+  All 4096 six-answer combinations passed simulated tests.
+  Actual HTTP and direct service regression passed.
+
+- AUD044: incoming mastery scores validated before
+  conversion. Boolean, numeric string, non-finite and
+  out-of-range scores rejected. None remains unassessed.
+  Valid authenticated study plan generation passed.
+
+### Reported correction and regression results
+
+| Stage | Runtime | Static | Combined |
+|---|---:|---:|---:|
+| A9.8.3B | 20222 | 13 | 20235 |
+| A9.8.4 | 1093 | 51 | 1144 |
+| A9.8.5B | 15810 | 195 | 16005 |
+| A9.8.5C | 10747 | 194 | 10941 |
+| A9.8.5D | 29462 | 192 | 29654 |
+| A9.8.6 | 261 | 194 | 455 |
+| Subtotal | 77595 | 839 | 78434 |
+
+Subtotal covers the six listed stages only.
+Counts are taken from successful terminal reports.
+They are not independent test-case counts or full
+project cumulative totals.
+
+### Authenticated A9.8.6 regression
+
+- 42 HTTP requests, 261 runtime assertions.
+- 17 invalid profile PATCH requests rejected.
+- Eight valid duration values accepted.
+- Optional nullable course ID behavior preserved.
+- Seven invalid quiz options rejected by HTTP validation.
+- Two invalid question assignment cases rejected.
+- Five direct invalid service calls rejected.
+- Valid quiz scored 6/6 and persisted six answer rows.
+- Topic mastery updated; unrelated tables unchanged.
+- Authenticated AI study plan generation succeeded.
+- Snapshot ownership and course verified.
+- Historical snapshots and foreign recommendations preserved.
+- Three unauthenticated requests rejected.
+- All 22 isolated database table contents restored.
+- One verified isolated database connection.
+- Zero original database connections.
+
+### Corrected source SHA256 checkpoints
+
+- `ai_engine/learner_analysis/profile.py`
+  SHA256: `239308F471C7442A24502E6A682341380752C7AE00C810885FFEA0A45743BE62`
+- `ai_engine/recommendation/plan_adapter.py`
+  SHA256: `0B50C8DCE939C1B8C64512D8AD13040F333A39AB29DBB6B15930C47EBAE0DD75`
+- `backend/app/schemas/learner_profile.py`
+  SHA256: `0BA63499C67443C372BAF4BC63C2CE87C55289FF24E8E50C2BBF6EDF81409497`
+- `backend/app/services/quiz_attempt_service.py`
+  SHA256: `B72BDEDF299561FD6B1DD4F0520C280212CA69E1D2C6059A3D1C417C8D979788`
+- `backend/requirements.txt`
+  SHA256: `CBDB171FF2EC4935152CA76B3DAF8512FAC5D2D0428AE2B92ADD4C47D9890778`
+
+### Safety and remaining limitations
+
+- Verified source backups retained.
+- No Git commits, pushes, branch merges or stash changes
+  during the A9.8 correction and regression stages.
+- No frontend or environment file modifications.
+- A9.8.5D transaction failure tests were simulated.
+- A9.8.6 used actual isolated PostgreSQL transactions,
+  but did not inject a new PostgreSQL transaction failure.
+- Database table restoration does not imply restoration
+  of PostgreSQL sequence counters.
+- AUD015 direct validator adoption remains pending.
+- AUD033 clean dependency installation remains pending.
+- AUD034 maintenance scripts remain deferred.
+- AUD044 correction is verified at the adapter boundary;
+  malformed persisted mastery was not injected via HTTP.
+- Frontend and full end-to-end integration remain pending.
+
+### Next stage
+
+A9.9 - AI provider integration and response handling.
+Focus: AUD006, AUD016, AUD062 and AUD063.
+
+A9.8 checkpoint status: COMPLETED WITH DOCUMENTED LIMITATIONS.
+
+
+---
+
+## A9.9.6 - AI Provider Integration Checkpoint
+
+Recorded: 2026-12-05T00:45:43
+
+### Scope and evidence
+
+A9.9 inspected the original AIML explainer and the
+backend conversational AI provider, reproduced their
+defects, applied targeted corrections, and verified
+the corrected backend through authenticated HTTP
+requests against the isolated PostgreSQL database.
+
+All runtime figures below are recorded from successful
+terminal summaries supplied by the developer.
+A9.9.6 verifies their arithmetic and current file
+checkpoints; it does not rerun those runtime tests.
+
+### Successful substages
+
+| Stage | Static | Runtime | Combined | Simulated provider requests |
+|---|---:|---:|---:|---:|
+| A9.9.2 | 233 | 345 | 578 | 140 |
+| A9.9.3B | 246 | 2629 | 2875 | 1054 |
+| A9.9.4 | 293 | 2698 | 2991 | 610 |
+| A9.9.5B | 283 | 430 | 713 | 85 |
+| Total | 1055 | 6102 | 7157 | 1889 |
+
+A9.9.1 was a source-discovery stage:
+116 Python sources compiled, two provider modules,
+four consumer files, and 223 protected files examined.
+Its discovery checks are excluded from the table.
+
+A9.9.6 checkpoint checks are also excluded from the
+above historical runtime and static totals.
+
+### A9.9.2 - Defect reproduction
+
+- Seven valid response scenarios verified.
+- Forty-five invalid response scenarios examined.
+- Twelve unsafe non-STOP finish reasons accepted
+  by the original backend provider.
+- Fourteen uncontrolled malformed-response errors.
+- Sixteen controlled malformed-response errors.
+- Original explainer ignored GEMINI_API_KEY when
+  LLM_API_KEY was absent.
+- Original explainer ignored GEMINI_MODEL.
+- Original explanation prompt was Python-specific.
+- Existing retry, payload, history and deterministic
+  fallback contracts were examined.
+- No source changes or real provider requests.
+
+### A9.9.3B - Backend provider correction
+
+Modified: backend/app/services/ai_provider.py
+
+Original SHA256:
+25022B2B6C16732E33E53E4FE94282F5933B67DD832548BBEFB19EF1B784F490
+
+Corrected SHA256:
+6398D194551DED44448C22C5D556C7CE8B15AD71F459D0470B9622F03DFFC7ED
+
+- Require a valid response root, candidates list,
+  first candidate, content object and parts list.
+- Require finishReason to equal STOP.
+- Reject incomplete and malformed responses through
+  AIProviderUnavailable.
+- Preserve visible-text filtering and first-candidate
+  selection behavior.
+- Preserve request payload, history, retry policy
+  and public function interface.
+- 270 valid compatibility scenarios verified.
+- 384 invalid response scenarios rejected.
+- 116 Python sources compiled.
+- 223 protected files verified.
+
+Original source backups:
+
+- ai_provider.py.A9.9.3.20261205_000703_980702.bak
+- ai_provider.py.A9.9.3B.20261205_001638_414212.bak
+
+### A9.9.4 - Original AIML explainer alignment
+
+Modified: ai_engine/llm/ai_explainer.py
+
+Original SHA256:
+0BF5A1104343DFD76FD8F9ABBA58BAAE4F69B1436EBFDD3CD5523BD475D960F7
+
+Corrected SHA256:
+BAD795242F53B134780E434ABF963CE9DA59B6DCF6F8B60D4D9DE66FD244C9A3
+
+- GEMINI_API_KEY is the primary API key.
+- LLM_API_KEY remains a legacy fallback.
+- GEMINI_MODEL controls model selection.
+- Model default aligned with the existing backend.
+- Course-independent educational tutor prompt.
+- Explicit malformed-response validation.
+- STOP finish-reason requirement preserved.
+- Original deterministic fallback preserved.
+- Public function signatures preserved.
+- Standalone module remains independent of FastAPI
+  and backend database services.
+- Original generation settings and timeout argument
+  preserved.
+- 140 configuration scenarios.
+- 72 valid response scenarios.
+- 398 invalid response scenarios rejected.
+- 296 deterministic fallback scenarios verified.
+- Twelve course prompt categories examined.
+- 266 protected files verified.
+- 116 Python sources compiled.
+
+Original source backup:
+
+- ai_explainer.py.A9.9.4.20261205_001849_288271.bak
+
+### A9.9.5B - Authenticated HTTP regression
+
+Actual components exercised:
+
+- FastAPI application.
+- Authentication and authorization.
+- Tutor router and tutor service.
+- Corrected backend provider response parser.
+- SQLAlchemy persistence.
+- Isolated PostgreSQL database.
+
+Only the external Gemini HTTP transport was simulated.
+
+Database: learnova_integration_test
+Migration revision: a8d064c2e901
+
+Results:
+
+- 89 HTTP requests.
+- Three successful tutor generation scenarios.
+- 68 provider failure scenarios.
+- 85 simulated provider requests.
+- All four tutor endpoints protected.
+- Missing and mismatched learning context rejected.
+- New conversation and follow-up persistence verified.
+- Conversation ownership protection verified.
+- Foreign reads, continuation and deletion rejected.
+- Conversation context changes rejected.
+- Invalid finish reasons returned HTTP 503.
+- Malformed responses returned HTTP 503.
+- Provider HTTP errors and network failures handled.
+- Missing API key handled without a provider request.
+- Failed generation left all table contents unchanged.
+- Successful generation recovered after failures.
+- History ownership and message ordering verified.
+- Only the selected owned conversation and its six
+  messages were deleted.
+- All 22 database table contents restored.
+- One isolated database connection.
+- Zero original database connections.
+- 268 protected files unchanged.
+
+PostgreSQL sequences may have advanced despite
+restoration of table contents.
+
+### Interrupted executions and harness limitations
+
+A9.9.3:
+The correction passed candidate testing but the final
+Git subprocess failed because the synthetic test
+environment removed required process configuration.
+The original source was restored. A9.9.3B verified
+the rollback and corrected the harness using an
+absolute Git executable and preserved environment.
+
+A9.9.5:
+The test harness incorrectly referenced a nonexistent
+topics.sequence_order column. Execution stopped
+before authenticated tutor tests or test-data writes.
+No database schema correction was required.
+
+A9.9.5B:
+The SQL query was corrected to order by id.
+The PowerShell reverse-replacement verification
+reported a false mismatch because the replacement
+text also existed elsewhere in the script.
+Subsequent pasted commands continued execution.
+The Python regression independently completed its
+source, isolation, HTTP and restoration checks.
+
+The failed wrapper verification is not counted as
+a successful check. Interrupted A9.9.3 and A9.9.5
+executions are excluded from cumulative totals.
+
+### Finding disposition
+
+AUD006:
+Configuration and course-specific prompt mismatch
+corrected and verified in standalone offline tests.
+Live explanation quality and consumer integration
+remain pending.
+
+AUD016:
+Shared configuration contract verified. The original
+explainer and conversational tutor retain independent
+feature responsibilities. Full original explainer
+consumer integration remains pending.
+
+AUD062:
+Unsafe non-STOP response acceptance corrected.
+Provider-level and authenticated HTTP regression
+verified using simulated external responses.
+
+AUD063:
+Malformed-response uncontrolled errors corrected.
+Provider-level and authenticated HTTP regression
+verified using simulated external responses.
+
+### Remaining limitations
+
+- No live Gemini calls were made during A9.9.
+- Live model availability and generation-setting
+  compatibility remain unverified.
+- Actual AI-generated explanation quality remains
+  unverified.
+- Original AIML explainer consumer integration into
+  the backend learning workflow remains pending.
+- Concurrent tutor requests were not tested.
+- Genuine PostgreSQL failure injection was not
+  performed for tutor persistence in A9.9.
+- Provider failure atomicity does not establish
+  every database transaction failure contract.
+- Frontend tutor behavior remains pending.
+- Production database migration adoption and
+  historical consistency work remain pending.
+
+### Safety and scope
+
+Only two application source files were corrected
+during the successful A9.9 correction substages.
+
+No environment files modified.
+No package installations.
+No real provider API calls.
+No original database connections during A9.9.5B.
+No Git commits, pushes or branch merges.
+
+The tutor service and router source files remained
+unchanged.
+
+### Next integration stage
+
+A9.10 - Database constraints, migration safety,
+concurrency and historical consistency.
+
+Relevant unresolved findings include AUD002,
+AUD018/AUD042 residual transaction contracts,
+AUD045, AUD046, AUD050, AUD051, AUD060 and AUD064.
+
+Begin with read-only inspection of actual models,
+migration history and isolated database constraints.
+Do not modify production data, run maintenance
+cleanup scripts, or apply migrations to the original
+database without separate authorization.
+
+A9.9 provider correction and offline authenticated
+regression scope is complete. This is not a claim
+of complete Learnova integration or production
+readiness.
+
+
+
+---
+
+## A9.10 - Database Integrity and Concurrency Integration
+
+### Scope and verification status
+
+A9.10.1 through A9.10.5 completed within the
+isolated database and recorded regression scope.
+
+The original database `neondb` was not connected
+to or modified during these isolated tests.
+The application environment file remained unchanged.
+
+The database used for actual integration tests was:
+
+- Database: `learnova_integration_test`
+- Installed revision: `d7a2f9c4b610`
+- Public tables: 22
+- Indexes: 70
+- Constraints: 194
+- Active AI recommendation duplicate groups: 0
+- Incomplete active AI recommendation scopes: 0
+
+### A9.10.1 and A9.10.2 - Database and historical audit
+
+- Inspected model definitions, actual database tables,
+  migration history, transaction boundaries and writers.
+- Identified missing composite uniqueness protections.
+- Reviewed historical quiz, diagnostic, mastery and exam evidence.
+- No historical records were automatically deleted or repaired.
+- Historical evidence in the original database remains
+  separately outstanding.
+
+### A9.10.3 - Assessment uniqueness
+
+Installed isolated Alembic revision `c4e81b7d920a`,
+with parent `a8d064c2e901`.
+
+Four composite unique constraints:
+
+| Table | Unique columns |
+|---|---|
+| topic_mastery | user_id, topic_id |
+| quiz_answers | attempt_id, question_id |
+| targeted_revision_answers | attempt_id, question_id |
+| exam_attempts | user_id, course_id, stage, attempt_number |
+
+The migration performs preflight checks before DDL.
+Existing rows were preserved during migration application.
+Actual PostgreSQL uniqueness violations and rollback
+behavior were verified.
+
+Topic sequence uniqueness remains deferred until its
+importer and reordering semantics are fully established.
+
+### A9.10.4 - Transaction concurrency
+
+Shared PostgreSQL transaction-level learner advisory lock:
+namespace `1279607117`.
+
+Mastery and diagnostic corrections:
+
+- Serialize mastery updates per learner.
+- Refresh ORM state before updating evidence.
+- Preserve highest diagnostic score.
+- Preserve independent quiz running count and score sum.
+- Preserve equal weighting when both evidence types exist.
+- Reject duplicate diagnostic submission after a fresh read.
+- Maintain caller-owned transactions where required.
+
+Exam corrections:
+
+- Serialize exam creation and submission per learner.
+- Allocate attempt numbers using scoped maximum plus one.
+- Protect submitted attempts from stale duplicate submission.
+- Expand transaction rollback coverage.
+- Preserve existing assessment generation and scoring.
+
+Recommendation corrections:
+
+- Serialize AI plan generation before learner evidence reads.
+- Serialize recommendation status transitions.
+- Refresh owned recommendation state after locking.
+- Preserve accepted-first canonical selection.
+- Reject stale superseded record reactivation.
+- Reject activation when another active AI record exists
+  for the same learner, course and topic.
+- Preserve existing AI planning and adaptation calls.
+- Both generation endpoints use the protected AI service.
+
+### Actual concurrency evidence
+
+- A9.10.4D: 24 genuine mastery concurrency pairs,
+  with 24 observed advisory lock waits.
+- A9.10.4E4A: actual exam service concurrency.
+- A9.10.4E4B3: actual diagnostic and quiz service concurrency.
+- A9.10.4E5B: 19 authenticated ASGI HTTP requests,
+  four observed contention pairs, and no dependency overrides.
+- A9.10.4F1: reproduced four active duplicate recommendation
+  groups and stale superseded status reactivation.
+- A9.10.4F2: corrected three recommendation service files;
+  160 offline transition scenarios passed.
+- A9.10.4F3: two observed PostgreSQL contention pairs;
+  both AI generation calls reused canonical identifiers.
+- A9.10.4F4: 17 authenticated ASGI HTTP requests,
+  two observed contention pairs and one retirement-related
+  HTTP lock waiter.
+
+The above concurrency tests preceded the second uniqueness
+migration. Post-migration integration was tested sequentially.
+
+### A9.10.5 - Historical reconciliation
+
+Verified isolated historical quiz evidence:
+
+- 12 quiz attempts consistent with current answer keys.
+- Four stored diagnostic result structures valid.
+- Five historical submitted exams passed current validator.
+- No missing mastery keys or diagnostic score discrepancies.
+- One inconsistent mastery record and one active AI
+  recommendation duplicate group identified.
+
+Committed historical corrections in isolated database:
+
+1. Mastery row ID 6, learner 1, topic 178:
+   historical quiz attempt ID 10 was not reflected
+   in the stored mastery count.
+   Quiz count corrected from 0 to 1.
+   Quiz score sum remains 0.
+   Diagnostic score remains 100.
+   Combined mastery corrected from 100 to 50.
+
+2. Recommendation ID 64 retired as superseded.
+   Canonical recommendation ID 1 preserved.
+   No historical recommendation deleted.
+
+Assessment evidence and historical timestamps were preserved.
+
+### Recommendation uniqueness migration
+
+Revision: `d7a2f9c4b610`
+Parent: `c4e81b7d920a`
+
+Partial unique index:
+`uq_recommendations_active_ai_scope`
+
+Unique columns:
+`user_id, course_id, topic_id`
+
+Predicate:
+
+```sql
+recommendation_type = 'ai_study_plan'
+AND status IN ('pending', 'accepted')
+```
+
+Check constraint:
+`ck_recommendations_active_ai_scope`
+
+Active AI recommendation records must have non-null
+learner, course and topic scope.
+
+The migration refuses unresolved duplicates or incomplete
+active AI scope before installing DDL.
+No fixture-specific historical repairs are embedded
+in the migration itself.
+
+Actual migration application:
+
+- Dirty baseline preflight rejection verified.
+- Historical repairs and migration committed atomically.
+- Five genuine constraint violation scenarios rejected.
+- Actual downgrade function rehearsed and rolled back.
+- Independent physical connection verified committed state.
+- All 22 tables preserved.
+- No historical assessment rows modified.
+- No historical records deleted.
+
+### Post-migration integrated regression
+
+A9.10.5D executed 13 authenticated ASGI HTTP requests.
+
+The repaired mastery record was exercised through a perfect
+retake of quiz 178:
+
+| Field | Repaired baseline | Retake | Restored baseline |
+|---|---:|---:|---:|
+| Quiz attempts | 1 | 2 | 1 |
+| Quiz score sum | 0 | 100 | 0 |
+| Diagnostic score | 100 | 100 | 100 |
+| Combined mastery | 50 | 75 | 50 |
+
+Both AI generation endpoints succeeded after the quiz.
+Canonical recommendation identities remained consistent.
+Historical duplicate reactivation returned HTTP 409.
+Foreign quiz review access returned HTTP 404.
+Diagnostic and examination submissions succeeded.
+Duplicate submissions returned HTTP 400.
+
+The regression used a rollback-controlled database dependency
+with actual authentication. All temporary row changes were
+rolled back. An independent connection verified the restored
+repaired baseline and preserved schema.
+
+### Existing audit finding updates
+
+| Finding | Updated evidence |
+|---|---|
+| AUD-018 | Quiz/mastery atomicity and concurrent update protection verified in isolated testing. |
+| AUD-042 | Rollback and mastery transaction protection verified. |
+| AUD-045 | One isolated historical mastery inconsistency repaired; original database reconciliation pending. |
+| AUD-046 | Composite mastery uniqueness installed and tested in isolated database. |
+| AUD-050 | Exam attempt uniqueness, numbering and concurrent HTTP submission protection verified. |
+| AUD-051 | Five isolated historical exams pass current validator; original historical exam evidence remains pending. |
+| AUD-056 | Active AI canonical reuse, concurrent duplicate prevention and isolated database uniqueness verified. |
+| AUD-057 | Stale superseded recommendation reactivation blocked through actual service and HTTP tests. |
+| AUD-060 | Targeted revision answer uniqueness installed in isolated database; full submission workflow remains pending. |
+| AUD-064 | Isolated migration chain advanced; original database deployment remains pending. |
+
+### Remaining limitations
+
+- Original database migrations and historical reconciliation
+  have not been performed.
+- Historical quiz validation uses current question-bank keys.
+- Diagnostic evidence was structurally reviewed rather
+  than independently rescored from historical answer evidence.
+- Actual Alembic migration runtime was exercised using
+  a guarded connection rather than normal CLI deployment
+  through the project migration environment.
+- Downgrade function execution was tested transactionally,
+  not as a committed revision downgrade.
+- HTTP tests used in-process ASGI requests, not a live
+  network server.
+- Concurrent profile edits and enrollment changes have
+  not been included in the recommendation locking scope.
+- Direct database writes outside the services are not
+  protected by advisory locks unless callers cooperate.
+- New database uniqueness protection was tested directly;
+  post-migration application HTTP regression was sequential.
+- Topic sequence uniqueness remains deferred.
+- Recommendation generation after mastery change succeeded,
+  but the individual planning decision attributable to that
+  changed mastery value was not independently established.
+- PostgreSQL sequences may advance even when test rows
+  and transactional DDL are rolled back.
+- No production deployment or full end-to-end readiness
+  claim is made.
+
+### Remaining integration work
+
+- A9.11: final focused backend integration regression.
+- A10: targeted revision submission, immutable assessment
+  snapshots, scoring, ownership, duplicate submission,
+  transaction rollback and concurrency.
+- A11: remaining original AI module integration and policy
+  reconciliation.
+- A12: frontend integration.
+- A13: complete end-to-end verification.
+
+
+### A9.10 accepted execution ledger
+
+| Stage | Static | Runtime | Mixed | Total |
+|---|---:|---:|---:|---:|
+| Through A9.10.4E4A | 4803 | 14847 | 62 | 19712 |
+| A9.10.4E4B3 | 0 | 0 | 145 | 145 |
+| A9.10.4E5B | 0 | 0 | 104 | 104 |
+| A9.10.4F1 | 0 | 0 | 69 | 69 |
+| A9.10.4F2 | 422 | 1945 | 0 | 2367 |
+| A9.10.4F3 | 0 | 0 | 106 | 106 |
+| A9.10.4F4 | 0 | 0 | 121 | 121 |
+| A9.10.5A | 0 | 0 | 129 | 129 |
+| A9.10.5B | 0 | 0 | 466 | 466 |
+| A9.10.5C | 0 | 0 | 237 | 237 |
+| A9.10.5D | 0 | 0 | 181 | 181 |
+| Total | 5225 | 16792 | 1620 | 23637 |
+
+
+These counts represent successful assertions and checks,
+not distinct test cases or code coverage percentages.
+
+The earlier aggregate is carried forward from the accepted
+execution ledger. It is not a newly executed test suite.
+Mixed checks are not silently reclassified as runtime tests.
+Interrupted executions are excluded.
+
+### Verified source checkpoints
+
+- `backend/app/services/topic_mastery_service.py`
+  - SHA256: `4619667E00A91EFD9EAD457243AE1F4D226253A22F15B12EC2A8BFDAD2CAC908`
+- `backend/app/services/diagnostic_assessment_service.py`
+  - SHA256: `7449A5DABC53AB8826BE516C3474C5D916B01F52795ACF75ED6BFCE256C0D4D4`
+- `backend/app/services/exam_service.py`
+  - SHA256: `45D53467A01AC119BAA470170A592EA7E56E5D8AABD2E81176A11C82A7E70821`
+- `backend/app/services/quiz_attempt_service.py`
+  - SHA256: `B72BDEDF299561FD6B1DD4F0520C280212CA69E1D2C6059A3D1C417C8D979788`
+- `backend/app/services/ai_study_plan_service.py`
+  - SHA256: `5ABD20286EBF1EDD656F403B870F02C8DE069095F7BD3D5D407EAF01A3954BD1`
+- `backend/app/services/recommendation_lifecycle.py`
+  - SHA256: `4B273102111370C1A0348BB5939BEA7D0C0E5E1C2142F39686B7CAF50C740611`
+- `backend/app/services/recommendation_service.py`
+  - SHA256: `5C12D97E6053C019AEEB4998A0F21A3DA9A364B15E887478599E2423C8D8F38B`
+- `backend/app/models/recommendation.py`
+  - SHA256: `1185CB5D09DB56DB484750CCC391E982B98B326D90784E73C26785B4B02B98D8`
+- `backend/app/models/topic_mastery.py`
+  - SHA256: `65D33AAC6E941C5C0DA7C18BF3FE392596CB3E73D7D2D2A131B94519A63C9045`
+- `backend/app/models/quiz_answer.py`
+  - SHA256: `8FCE0C602BAC279F6D4081D8DF780EF1CF901796505F94E7F305A806A70D97AD`
+- `backend/app/models/targeted_revision_answer.py`
+  - SHA256: `4D9F94256BC5E89B818FCB06C467577EEF665A84D06F0453AA00ACEB81534911`
+- `backend/app/models/exam_attempt.py`
+  - SHA256: `D268F549BEEA21A323DE3F2783D3810052DA58E15948F89501852C4944C234B1`
+- `backend/migrations/versions/c4e81b7d920a_enforce_assessment_uniqueness.py`
+  - SHA256: `3C513007FC3EDA10C9A73EF90B5E30A86ED6872AC3D72DCD8D8446D34580AF87`
+- `backend/migrations/versions/d7a2f9c4b610_enforce_active_ai_recommendation_uniqueness.py`
+  - SHA256: `F218CC1FB33BB2D09087BD23704A9A7EDC87D66903CD7D59165054592B7CE305`
+
+### Verified supporting reports
+
+All listed reports were verified against their previously accepted exact SHA256 checksums. Older exports without standalone STATUS markers were identified separately and checked for explicit failure markers. This archival verification does not constitute a new execution of those tests.
+
+- A9.10.3C: `LEARNOVA_A9_10_3C_MIGRATION_APPLICATION_20261205_212903_685261.txt`
+  - SHA256: `070F6B65A94CE07C4609A456ECAFB153305F52D894FB353669F5983BE2AB5195`
+- A9.10.4C2: `LEARNOVA_A9_10_4C2_MASTERY_CORRECTION_20261205_213959_183153.txt`
+  - SHA256: `3030FE922825CD88AB951DB8AC9AEE75A205E47B92919B41F58D440E08929E4F`
+- A9.10.4D: `LEARNOVA_A9_10_4D_CONCURRENCY_REGRESSION_20261205_214214_597949.txt`
+  - SHA256: `8F862DFA544E4626F8867024640505A41241277341445BB86D8ACDEE966AD686`
+- A9.10.4E3B: `LEARNOVA_A9_10_4E3B_EXAM_CORRECTION_20261205_215458_993157.txt`
+  - SHA256: `25D3818C36F74B3098DF6C1F3C5293A17388E993B42CECAAEF7DC94C75CDFBD0`
+- A9.10.4E4A: `LEARNOVA_A9_10_4E4A_EXAM_REGRESSION_20261205_215811_172331.txt`
+  - SHA256: `A924D99222E30C90F6BA3FF683446CDD247F15325F91EDF29461E514DBF5A79E`
+- A9.10.4E4B3: `LEARNOVA_A9_10_4E4B3_ASSESSMENT_REGRESSION_20261205_220442_126090.txt`
+  - SHA256: `E3EAF6E5F98DD74BA6401234F17CD44DD7CC12612B6662D8C80C252EFE0F9D41`
+- A9.10.4E5B: `LEARNOVA_A9_10_4E5B_HTTP_CONCURRENCY_20261205_221208_354093.txt`
+  - SHA256: `37FCE665AB9089CBD5D84E5AC54198DEF5179C8A35B10DA07EF3DAC0F53E3C7B`
+- A9.10.4F1: `LEARNOVA_A9_10_4F1_RECOMMENDATION_RACE_20261205_221714_150408.txt`
+  - SHA256: `29B84984DDADF76133F447AD8024C9967EB0A631446BED25032FB84C33861D21`
+- A9.10.4F2: `LEARNOVA_A9_10_4F2_RECOMMENDATION_CORRECTION_20261205_222205_544250.txt`
+  - SHA256: `771449B4DE1FD30432CDED992B43D3ADE780AE58572E4ADADF19515E0499D50D`
+- A9.10.4F3: `LEARNOVA_A9_10_4F3_RECOMMENDATION_REGRESSION_20261205_222558_674509.txt`
+  - SHA256: `3D7302ADC61E1D4D39EDD626D77FEF114BAD292C9DAFE408E98015F9CBE1F456`
+- A9.10.4F4: `LEARNOVA_A9_10_4F4_HTTP_REGRESSION_20261205_223032_779391.txt`
+  - SHA256: `C156C927221241EBF44215854F821079DC9199C88FD376414EAAE8D8030A629E`
+- A9.10.5A: `LEARNOVA_A9_10_5A_RECONCILIATION_20261205_223717_834877.txt`
+  - SHA256: `C7D0A6245854EACB78E1B52CA1C2FD3D2228CADC3642AC17BDF7C7390CAF8FE2`
+- A9.10.5B: `LEARNOVA_A9_10_5B_MIGRATION_PREPARATION_20261205_224204_830858.txt`
+  - SHA256: `31A321891E256AF4BC24A45DD38CE2125C692B1CF774CB23738AB551CCFC85B8`
+- A9.10.5C: `LEARNOVA_A9_10_5C_MIGRATION_APPLICATION_20261205_224552_511815.txt`
+  - SHA256: `8254A6F8505178B116F740A9D2ADD86C702E2B0E982A5E6D94C2BEFABFCD14C0`
+- A9.10.5D: `LEARNOVA_A9_10_5D_INTEGRATED_REGRESSION_20261205_225203_349841.txt`
+  - SHA256: `74BB247B6D56F113C280D16C8B3BF919B583451791127B15AD172FB521AFB691`
+
+### Verified database baseline artifact
+
+- File: `LEARNOVA_A9_10_5D_VERIFIED_BASELINE_20261205_225203_349841.json`
+- SHA256: `47AAEFECC8C52450CBE6FDCD0D2F89D5FAFFFE5BEC399591D9014465699F0D17`
+- Database: `learnova_integration_test`
+- Revision: `d7a2f9c4b610`
+- Table fingerprints: 22
+- Indexes: 70
+- Constraints: 194
+- Historical repairs preserved.
+
+### Resume checkpoint
+
+Next: **A9.11 - Final focused backend integration regression**.
+
+
+---
+
+## A9.11 - Focused backend integration regression
+
+Acceptance date: 2026-12-06.
+
+Status: SUCCESS within the isolated sequential runtime scope.
+
+Verified 566 combined checks, 20 authenticated ASGI HTTP requests,
+5 actual AI generation requests, 9 actual planner calls,
+5 exam-context calls, and 786 guarded SQL statements.
+
+Verified actual quiz improvement propagated into combined mastery
+and the original AI study planner. Learner profile duration changes
+altered study-time allocation. Switching Python to Java and back
+preserved learner/course scope and historical analysis snapshots.
+
+Material completion did not automatically complete AI recommendations.
+Explicit recommendation completion remained supported. Superseded
+recommendations could not be reactivated.
+
+All 22 database table snapshots and installed schema objects were
+restored. The original database was not accessed.
+
+A9.10 accepted checks: 23,888.
+A9.11 accepted checks: 566.
+Combined A9.10 and A9.11 checks: 24,454.
+
+## A10 - Targeted revision implementation and integration
+
+<!-- LEARNOVA_A10_PERMANENT_ACCEPTANCE_20261206 -->
+
+Acceptance date: 2026-12-06.
+
+Status: IMPLEMENTED AND VERIFIED within the documented backend
+runtime, isolated PostgreSQL and concurrency scopes.
+
+### A10.1 and A10.2 - Source and defect verification
+
+The original targeted revision generator and start endpoint
+were present, but submission functionality was absent.
+
+Historical revision attempts contained identifier-only assignments
+without immutable answer keys, options, question text or explanations.
+
+Six malformed submission schema cases were accepted before correction.
+
+A controlled duplicate generator fixture demonstrated that duplicate
+assigned question identifiers could be persisted.
+
+An unenrolled course request returned HTTP 200 in the tested
+pre-correction case. This did not establish foreign learner
+information disclosure.
+
+### A10.3 - Immutable question snapshots
+
+New revision attempts store twelve fields for every question:
+
+- snapshot_version
+- question_id
+- source_topic_id
+- topic_id
+- question
+- option_a
+- option_b
+- option_c
+- option_d
+- difficulty
+- correct
+- explanation
+
+The private snapshot version is 1.
+
+Public preview and start responses retain seven question fields,
+excluding private answer keys, explanations and internal metadata.
+
+Assignment validation enforces learner/course scope, enrollment,
+topic mapping, complete denominators and globally unique question IDs
+within an attempt.
+
+Malformed assignments are rejected rather than silently repaired.
+
+Actual runtime regression rejected 40 malformed assignment endpoint
+scenarios and verified four enrollment rejections.
+
+Complete snapshots were verified against actual generator output.
+A later changed generator fixture did not mutate earlier snapshots.
+
+A genuine PostgreSQL failure after INSERT was rolled back.
+
+No-revision generation creates no empty attempt.
+
+Snapshot immutability is enforced by application behavior, not a
+database trigger prohibiting arbitrary direct SQL changes.
+
+### A10.4 - Submission, scoring and feedback
+
+Implemented authenticated endpoint:
+
+POST /targeted-revision/{attempt_id}/submit
+
+Submission accepts a list of question_id and selected_option values.
+
+Valid answer options are a, b, c and d, with uppercase input
+normalized to lowercase.
+
+Duplicate submitted identifiers, invalid answer options and
+unassigned questions are rejected.
+
+Ownership violations return HTTP 404. Unenrolled submissions return
+HTTP 403. Invalid lifecycle states and unsupported stored snapshots
+return HTTP 409. Invalid payload schemas return HTTP 422.
+Unassigned question submissions return HTTP 400.
+
+Scoring uses the original versioned question snapshot only.
+
+All assigned questions remain in the scoring denominator.
+Skipped questions receive no marks and produce no fabricated
+selected_option records.
+
+Persisted answer rows represent actual submitted choices.
+
+Feedback contains overall score, per-topic score, answered and
+skipped counts, question-level correctness, correct choices and
+stored explanations.
+
+The submission transaction acquires the shared learner advisory
+transaction lock before reading fresh attempt state. It also locks
+the attempt row.
+
+Answers, final score, submitted status and timestamps are
+persisted atomically.
+
+The original snapshot remains unchanged.
+
+Historical identifier-only attempts are retained but cannot be
+submitted. A fresh attempt is required.
+
+The existing database answer uniqueness constraint is:
+
+uq_revision_answers_attempt_question
+
+A10.4A verified 729 offline scoring combinations, 45 invalid-input
+scenarios and 19 simulated transaction scenarios.
+
+A10.4B verified seven actual successful submissions, 36 rejected
+submission scenarios, 183 persisted answer rows and 294 feedback
+question records.
+
+Perfect, incorrect, partial, mixed, empty and snapshot-only
+submission behavior was verified.
+
+A single correct answer among 42 assigned questions scored 2.38%.
+
+Genuine PostgreSQL failure rollback and database uniqueness
+enforcement were verified using SQLSTATE 22012 and 23505.
+
+The same attempt could be successfully submitted after the
+injected database failure was rolled back.
+
+### A10.5 - Revision evidence and adaptive planning
+
+Academic mastery remains authoritative for ordinary assessment
+records, academic progress and exam eligibility.
+
+Revision evidence is stored separately and reconstructed from
+submitted attempts, immutable snapshots and actual answer rows.
+
+Invalid snapshots, foreign scope, invalid answer choices,
+inconsistent correctness, inconsistent overall scores and
+invalid timestamps are excluded.
+
+The latest valid submitted revision is selected independently
+for each topic, ordered by submission timestamp and attempt ID.
+
+Invalid newer evidence cannot displace older valid evidence.
+
+Revision evidence must be newer than existing academic assessment
+evidence to influence that topic's planning score. Unknown academic
+assessment timestamps are handled conservatively.
+
+Equal timestamps favor academic evidence.
+
+When valid eligible revision evidence and academic mastery both exist:
+
+planning_score = 0.5 * academic_mastery + 0.5 * revision_score
+
+When no academic mastery exists, valid eligible revision evidence
+may supply the planning score.
+
+When no eligible revision exists, academic planning behavior
+is preserved.
+
+Empty submitted revisions contribute zero-score evidence.
+
+The 50:50 blend is a newly selected configurable planning policy.
+It is not an original AI algorithm or an empirically calibrated
+educational mastery model.
+
+Learner analysis preserves the existing mastery fields and adds:
+
+- planning_mastery
+- planning_knowledge_gaps
+- revision_evidence
+
+The actual AI study planner consumes revision-adjusted scores.
+Existing conservative exam-score restrictions remain in effect.
+
+The original targeted revision generator receives planning mastery,
+while its question selection algorithm and weak-topic threshold
+remain unchanged.
+
+Ordinary quiz counts, diagnostic scores and academic mastery rows
+are not rewritten by revision submissions.
+
+A10.5B verified 766 offline evidence scenarios and 345 offline
+planning scenarios.
+
+A10.5C verified 19 actual HTTP requests, six original planner
+executions and four original revision generator executions.
+
+The tested Python learner initially required revision in 14 topics.
+After a perfect revision submission, eight topics remained.
+A later poor revision submission restored the count to 14 topics.
+
+Actual planning scores changed with revision performance while
+academic mastery, academic progress and exam eligibility remained
+unchanged during revision submissions.
+
+A subsequent ordinary quiz invalidated older revision evidence
+only for its own topic.
+
+Corrupted newest revision evidence was excluded and older valid
+evidence recovered.
+
+Learner and course isolation were verified.
+
+### A10.6 - Actual transaction concurrency
+
+The first A10.6 script failed during Python parsing because of
+an invalid placeholder. It did not execute and made no database,
+application source or Git modifications.
+
+A10.6B corrected that script.
+
+Actual PostgreSQL lock contention was observed for two scenarios.
+
+Scenario 1:
+Two simultaneous authenticated submissions targeted attempt 19.
+Both waiting request workers were directly observed through
+PostgreSQL blocking relationships.
+
+Exactly one request succeeded with HTTP 200.
+The competing request returned HTTP 409.
+
+The winning attempt scored 42/42.
+Exactly one complete answer set persisted.
+
+Scenario 2:
+Submission of attempt 20 acquired the learner transaction lock.
+A concurrent study-plan generation request was observed waiting.
+
+Submission committed with HTTP 200.
+The waiting generation request completed with HTTP 200.
+
+The actual planner received the latest committed revision-adjusted
+evidence. The persisted analysis snapshot matched the observed
+planner input exactly.
+
+A repeated submission was rejected, and subsequent acquisition
+of the learner advisory lock verified lock release.
+
+Authentication and database dependencies were not overridden.
+Pass-through observers and synchronization wrappers did not
+replace AI algorithm outputs.
+
+Cleanup removed:
+
+- 84 temporary revision answers
+- 2 temporary revision attempts
+- 1 temporary analysis snapshot
+- 3 temporary recommendations
+
+Nineteen existing recommendation records were restored exactly.
+
+All 22 database tables matched the repaired baseline before
+cleanup commit and during independent post-cleanup verification.
+
+All 70 indexes and 194 constraints were preserved.
+
+Database sequences may have advanced.
+
+### Finding disposition
+
+AUD-019:
+Missing targeted revision submission - corrected and verified.
+
+AUD-059:
+Identifier-only revision snapshots - corrected for new attempts.
+Historical incomplete attempts are preserved and rejected on
+submission. Historical backfill was not performed.
+
+AUD-060:
+Revision answer uniqueness - installed during A9 migration
+verification and verified again through actual database rejection.
+
+AUD-061:
+Duplicate assigned revision question identifiers - corrected
+and verified through controlled malformed assignments.
+
+Additional enrollment enforcement:
+Preview, start and submission enforce learner enrollment.
+
+Additional revision evidence integration:
+Implemented as separate planning evidence, without changing
+ordinary academic mastery writers.
+
+### Accepted verification ledger
+
+Counts represent assertion checks, compilation checks and runtime
+verifications. They do not represent independent test cases.
+
+| Stage | Checks | Scope |
+|---|---:|---|
+| A10.1 | 35 | Source and database audit |
+| A10.2 | 209 | Runtime defect reproduction |
+| A10.3A | 550 | Source implementation and offline tests |
+| A10.3B | 685 | Actual snapshot and enrollment regression |
+| A10.4A | 29030 | Source implementation and offline scoring |
+| A10.4B | 2815 | Actual submission and scoring regression |
+| A10.5A | 44 | Evidence consumer source audit |
+| A10.5B | 11509 | Evidence integration and offline policy tests |
+| A10.5C | 345 | Actual AI adaptation regression |
+| A10.6B | 411 | Actual PostgreSQL concurrency regression |
+| Total before A10.7 | 45633 | Combined verification checks |
+
+
+### Archived verification evidence
+
+The following archived reports were SHA256-verified before
+appending this acceptance record.
+
+- A9.11: `LEARNOVA_A9_11_FOCUSED_INTEGRATION_20261206_135917_071833.txt`
+  - SHA256: `E26C0E6D48100B7457AAFDD798566D0987EB72BF2FA157D4E19DC758F398B332`
+- A10.1: `LEARNOVA_A10_1_TARGETED_REVISION_SOURCE_20261206_140545_010074.txt`
+  - SHA256: `CD2F374A0E30E31E9758320E6B7EC37993802C0FEE5182EEE5BD24CDBDFC6866`
+- A10.2: `LEARNOVA_A10_2_REVISION_CONTRACT_20261206_141159_091063.txt`
+  - SHA256: `6DFF1631AEDC2ECBAB1BACCC298B7B6B01DC860FB6ED6EAA7C243063B546D430`
+- A10.3A: `LEARNOVA_A10_3A_SNAPSHOT_CORRECTION_20261206_144357_606058.txt`
+  - SHA256: `5B7E040A52E5791012B892405BA15072A6BBD61ED6971381C22C34D840CB15BF`
+- A10.3B: `LEARNOVA_A10_3B_SNAPSHOT_REGRESSION_20261206_144829_784941.txt`
+  - SHA256: `AF8F5B4B38B169F2D67265A4375035FE0C5875D966CA5CBCB2EBA6AD0549B867`
+- A10.4A: `LEARNOVA_A10_4A_SUBMISSION_IMPLEMENTATION_20261206_145737_183518.txt`
+  - SHA256: `440C806235554D9B7418505686DA006AA0097E40BC0D3FACF90EDE027FFFD0B5`
+- A10.4B: `LEARNOVA_A10_4B_SUBMISSION_REGRESSION_20261206_150211_762485.txt`
+  - SHA256: `93F383FADFAA47724B05EE5171D9A4369E6A067CDC4C419423301050887BE0DF`
+- A10.5A: `LEARNOVA_A10_5A_REVISION_EVIDENCE_AUDIT_20261206_151412_772989.txt`
+  - SHA256: `95960075C75C4E65430ADFBEB7B4C4860F0542797B1C0A86B28F70B2B24D642A`
+- A10.5B: `LEARNOVA_A10_5B_REVISION_EVIDENCE_IMPLEMENTATION_20261206_153837_450773.txt`
+  - SHA256: `1CBC88C4ED4A229EAEDE40557A5AF191AE204B4DC1EDBC1C7B22FEF34F00B83E`
+- A10.5C: `LEARNOVA_A10_5C_ADAPTATION_REGRESSION_20261206_154332_316499.txt`
+  - SHA256: `2BBA5BD062AB6D9DAD5D8D089B836570F4D8C825A8F320C53AF8CF4238886556`
+- A10.6B: `LEARNOVA_A10_6B_CONCURRENCY_20261206_155501_883546.txt`
+  - SHA256: `C0BF0587445FFD48724C7D591A8D4B602CFFDD5642ADFB3952A3003244415E59`
+
+
+### Final source checkpoints
+
+- `backend/app/services/ai_learner_analysis_service.py`
+  - SHA256: `89D61C7DE187DEA836276DE2804CC96F356C6330875527084EA8BC48FCE76E4F`
+- `backend/app/services/ai_study_plan_service.py`
+  - SHA256: `EFD62F5A9273E441D9BF32AF2028C73E6051378CD20CE8651693DC6481D0A8CB`
+- `backend/app/services/targeted_revision_service.py`
+  - SHA256: `2A507925E4D0D64763116DD101D2D3A32CB53F3DBF401ABBB5F212C93C21E8DD`
+- `backend/app/schemas/targeted_revision_attempt.py`
+  - SHA256: `3D8387294DC046434D75423EC76D13FB8452F19E711EC6FFAC4B3E966B9B9294`
+- `backend/app/routers/targeted_revision.py`
+  - SHA256: `931CC51CD873CA493410F8D2C0A968EC8F12A20C97760C68BA1354C99B49F4E0`
+- `backend/app/models/targeted_revision_attempt.py`
+  - SHA256: `6FE612F1E31C97C80A93933F30F4DCCBBFD4A1C0B457BA6962C51E53C1D7C074`
+- `backend/app/models/targeted_revision_answer.py`
+  - SHA256: `4D9F94256BC5E89B818FCB06C467577EEF665A84D06F0453AA00ACEB81534911`
+- `backend/app/services/topic_mastery_service.py`
+  - SHA256: `4619667E00A91EFD9EAD457243AE1F4D226253A22F15B12EC2A8BFDAD2CAC908`
+- `backend/app/services/ai_progress_service.py`
+  - SHA256: `2A68900CC2B3F27010869E754D356D49F3B6071486D05368A297D66069B77969`
+- `backend/app/services/exam_service.py`
+  - SHA256: `45D53467A01AC119BAA470170A592EA7E56E5D8AABD2E81176A11C82A7E70821`
+- `backend/app/services/ai_recommendation_context_service.py`
+  - SHA256: `25668472D5B8FD3E99C148DA59303DF70F849149AE69A585C03067B92EF3A7A9`
+- `backend/app/schemas/learner_profile.py`
+  - SHA256: `0BA63499C67443C372BAF4BC63C2CE87C55289FF24E8E50C2BBF6EDF81409497`
+- `ai_engine/recommendation/plan_adapter.py`
+  - SHA256: `0B50C8DCE939C1B8C64512D8AD13040F333A39AB29DBB6B15930C47EBAE0DD75`
+- `ai_engine/recommendation/study_planner.py`
+  - SHA256: `069CEDD2A83FC8B460340124E780375224B478EFF367B96FE0FBCE1E44B18BB0`
+- `ai_engine/recommendation/adaptive_learning.py`
+  - SHA256: `B6DA2D80ED9E18A02EC035976A011C762843F4C95C772865FE6FDAC701D86933`
+- `assessment/scoring/targeted_revision.py`
+  - SHA256: `FD9AC0EDCEA9E2829DF8E4D453CFB477531074B4B248134CDEEFA70864E9FD14`
+- `assessment/question_management/loader.py`
+  - SHA256: `6CDFAB208704B7B477C4ECCB3D7E4E4384D9810EC2C59AF9907BCAC737D1B6BA`
+
+
+### Verified isolated database checkpoint
+
+- Database: learnova_integration_test
+- Alembic revision: d7a2f9c4b610
+- Public tables: 22
+- Indexes: 70
+- Constraints: 194
+- Historical revision attempts: 2
+- Historical revision answers: 0
+- Recommendation baseline: 64 rows
+
+The A10.7 audit operation verifies archived database evidence
+without establishing a new database connection.
+
+The original configured database, neondb, remains outside
+the A10 correction and regression scope.
+
+Baseline artifact: `LEARNOVA_A9_10_5D_VERIFIED_BASELINE_20261205_225203_349841.json`
+
+Baseline SHA256: `47AAEFECC8C52450CBE6FDCD0D2F89D5FAFFFE5BEC399591D9014465699F0D17`
+
+Concurrency recovery artifact: `LEARNOVA_A10_6B_RECOVERY_20261206_155501_883546.json`
+
+Recovery SHA256: `955B2E7338DE52D134D602ECA1D7B8186A8C257D96AEE7FEA91C009CD4B1AB56`
+
+
+
+### Remaining scope and limitations
+
+The following remain open or outside A10 acceptance:
+
+1. Complete integration assessment of the remaining original
+   AI modules and unresolved academic mastery policy.
+2. Frontend targeted revision submission and feedback integration.
+3. Persistent post-submission review endpoint, if required.
+4. Historical incomplete revision snapshot migration policy.
+5. Production/original database reconciliation and migration.
+6. Broader end-to-end and deployment verification.
+7. Concurrent enrollment/profile modification behavior beyond
+   the tested transaction scenarios.
+8. Educational calibration of revision planning weights.
+9. Performance/scalability of reading all submitted revision
+   evidence for a learner and course.
+10. Live provider and clean deployment verification outside
+    the already documented tested scopes.
+
+No claim is made that every original AI module is integrated or
+that the complete Learnova application is production-ready.
+
+Next stage: A11 - Remaining original AI module integration
+and unresolved policy review.
+
+
+
+---
+
+<!-- LEARNOVA_A11_FINAL_CHECKPOINT_V1 -->
+
+## A11 - Original AI integration checkpoint
+
+Checkpoint date: 2026-12-07.
+
+Status: A11.1-A11.8 accepted within their documented tested scopes. A11.9B records the permanent audit update; final independent audit verification remains A11.9C.
+
+This checkpoint supersedes earlier A11 pending descriptions without erasing historical findings, test observations or previously recorded limitations.
+
+The original database has not been activated under the new policy. Full production readiness and end-to-end integration are not established.
+
+### A11 implementation and acceptance summary
+
+| Phase | Verified integration scope |
+|---|---|
+| A11.1 | Original diagnostic workflow and report integrated with backend persistence. Existing diagnostic ownership and assessment lifecycle retained. |
+| A11.2 | Original ordinary quiz scorer integrated. Complete assigned-answer validation, atomic quiz/mastery persistence and concurrency protection verified. |
+| A11.3 | Separate adaptive AI practice implemented with original generation and scoring, immutable assignments, ownership protection and independent persisted attempts. |
+| A11.4 | Original learner profile validator adopted. Valid creation and partial update contracts preserved; selected-course and study-duration inputs reach planning. |
+| A11.5 | Original question-bank validator connected to runtime loading and importer validation. Twelve courses, 192 topics and 1152 questions verified; malformed generation inputs rejected. |
+| A11.6 | Original wrong-answer explainer connected to authenticated submitted adaptive practice. Trusted assignment evidence, provider fallback and rejection boundaries verified. |
+| A11.7 | Original weighted mastery policy reconciled with existing diagnostic blending. Three historical scores changed in isolated database; 47 preserved. |
+| A11.8 | All original module connectivity reconciled. Actual authenticated downstream analysis, progress, planning, revision and examination behavior verified. |
+
+### Current architecture and policy
+
+- Ordinary quiz submissions use the original scorer with full assigned-question validation.
+- Academic quiz mastery uses the original weighted recent-evidence strategy.
+- One quiz uses its score; two use weights 0.4 and 0.6; three recent quizzes use 0.2, 0.3 and 0.5.
+- The highest valid diagnostic score remains the diagnostic component.
+- When both quiz and diagnostic evidence exist, the combined academic score uses a 50:50 blend.
+- Missing quiz evidence is distinct from a zero quiz score.
+- Academic mastery determines progress completion and examination eligibility at the 80 percent threshold.
+- Targeted revision supplies separate planning evidence without rewriting academic mastery.
+- Adaptive practice has independent attempt persistence and does not write academic mastery.
+- Examination evidence influences planning without replacing ordinary academic mastery.
+- Study-plan generation uses the original initial and adaptive planners.
+- Legacy rule recommendation generation is retired; active recommendations are AI-generated.
+- Conversational AI tutor and original wrong-answer explainer retain separate responsibilities.
+
+### Accepted isolated mastery activation
+
+- Historical mastery records verified: 50.
+- Historical scores changed: 3.
+- Historical scores preserved: 47.
+- Historical threshold classifications changed: 0.
+- Activated application source files: 3.
+- Original weighted algorithm preserved byte-for-byte.
+- Original database activation: NOT_AUTHORIZED.
+
+### Original AI connectivity acceptance
+
+| Metric | Verified result |
+|---|---:|
+| authenticated mastery transitions | 5 |
+| database table fingerprints restored | 23 |
+| direct original callable sites | 25 |
+| direct static modules | 17 |
+| disconnected module candidates | 0 |
+| dynamic reference observations | 444 |
+| explicit original binding identity checks | 8 |
+| focused authenticated route contracts | 12 |
+| function name overlaps reconciled | 3 |
+| openapi paths | 58 |
+| original modules | 33 |
+| package initializers | 6 |
+| planner scenarios | 7 |
+| protected repository files | 429 |
+| python source modules | 131 |
+| reflective calls reviewed | 6 |
+| revision feedback scenarios | 1 |
+| stage exam questions | 30 |
+| static import candidates resolved | 32 |
+| transitive static modules | 10 |
+| unsafe operations | 0 |
+
+Static reachability and callable identity verification do not prove every runtime branch.
+
+### Authenticated downstream behavior
+
+| Academic mastery | Planning mastery | Progress completed | Examination unlocked |
+|---:|---:|---|---|
+| 0% | 0.0% | False | False |
+| 60% | 60.0% | False | False |
+| 80% | 80.0% | True | True |
+| 100% | 100.0% | True | True |
+| 50% | 50.0% | False | False |
+
+The authenticated fixture verified mastery transitions 0, 60, 80, 100 and 50 percent.
+Nine other prerequisite mastery records were prepared as controlled rollback fixtures.
+
+| Planner mastery input | Daily minutes | Generated recommendations | Adaptive |
+|---:|---:|---:|---|
+| 0 | 60 | 3 | False |
+| 60 | 60 | 3 | True |
+| 100 | 60 | 3 | True |
+| 50 | 60 | 3 | True |
+| 50 | 90 | 4 | True |
+| 75 | 90 | 5 | True |
+| 75 | 90 | 5 | True |
+
+A successful targeted revision changed planning mastery from 50 to 75 percent while academic mastery remained 50 percent.
+An already assigned 30-question Stage 1 examination was submitted successfully with a 100 percent score. Its history and progress were updated without overwriting academic mastery.
+A11.8 did not independently establish the effect of low examination scores on the planning cap.
+
+### Current finding disposition register
+
+This register is a scoped reconciliation of existing findings, not a declaration that all 64 issues are fully resolved.
+Earlier corrections are retained from their documented checkpoints. Historical report status and integrity alone do not establish new functional acceptance.
+
+| Finding | Disposition | Current evidence and residual scope | Checkpoint |
+|---|---|---|---|
+| AUD-001 | RECONCILED_ISOLATED | Original weighted quiz mastery adopted with existing highest-diagnostic 50:50 blend. Historical recalculation restricted to isolated database. | A11.7 and A11.8 |
+| AUD-002 | BACKEND_PROTECTED_RESIDUAL | Backend complete-assignment scoring protection retained. Historical original-database examination inconsistency and standalone partial-answer behavior are not universally closed. | A7.9, A9.10, A11.2 |
+| AUD-003 | PRIOR_CORRECTION_RETAINED | Python-specific curriculum fallback corrected within documented curriculum scope. | A9.7 |
+| AUD-004 | PRIOR_CORRECTION_RETAINED | Working-directory-independent curriculum paths verified. | A9.7 |
+| AUD-005 | PRIOR_CORRECTION_RETAINED | Backend adapter requires valid positive learner identity; unsafe fallback removed. Standalone symbolic learner identifiers remain supported separately. | A9.8 |
+| AUD-006 | CORRECTED_WITH_LIMITATIONS | Course-neutral explanation and provider configuration corrections retained. Authenticated wrong-answer explanation integrated. Fallback is intentional; live explanation accuracy and explicit fallback provenance remain unverified. | A9.9, A11.6 |
+| AUD-007 | VERIFIED_A11_SCOPE | Original profile validator adopted by backend. Supported daily study duration and planner propagation verified. Creation and partial update contracts remain distinct. | A9.8, A11.4, A11.8 |
+| AUD-008 | VERIFIED_WITH_LIMITATIONS | Chronological ordinary quiz evidence and weighted calculations verified in documented scenarios. Universal historical regrading and every standalone ordering assumption are not established. | A7.7, A11.2, A11.7 |
+| AUD-009 | VERIFIED_A11_SCOPE | Academic mastery completion threshold of 80 percent verified through improvement and decline. | A11.7, A11.8 |
+| AUD-010 | RECONCILED_ISOLATED | Original weighted mastery calculator now contributes to authoritative persisted academic mastery. Stored combined diagnostic and quiz mastery remains intentional downstream input. | A11.7, A11.8 |
+| AUD-011 | VERIFIED_A11_SCOPE | Progress and learner analysis agree on authenticated weighted mastery transitions. Planning-only revision evidence remains separate. | A11.7, A11.8 |
+| AUD-012 | VERIFIED_A11_SCOPE | Original diagnostic workflow and reporting integrated through backend persistence wrapper. | A11.1 |
+| AUD-013 | VERIFIED_A11_SCOPE | Original ordinary quiz scorer connected with complete-assignment validation and atomic persistence. | A11.2 |
+| AUD-014 | VERIFIED_A11_SCOPE | Original quiz generation connected through separate adaptive practice workflow. Ordinary database quizzes remain a distinct assessment mode. | A11.3 |
+| AUD-015 | VERIFIED_A11_SCOPE | Original profile validation directly adopted by backend creation and update flows within tested contracts. | A11.4 |
+| AUD-016 | VERIFIED_A11_SCOPE | Original explainer connected to authenticated submitted adaptive-practice wrong answers. Conversational tutor intentionally remains separate. | A11.6 |
+| AUD-017 | CLOSED_IN_TESTED_SCOPE | Original question validation invoked through public question-bank loader and importer validation boundary. Malformed runtime generation rejected; formal AUD-017 acceptance retained. | A11.5 |
+| AUD-018 | ISOLATED_PROTECTION_VERIFIED | Quiz and mastery transaction atomicity and shared learner locking verified. Production database constraints still require authorized deployment. | A9.10, A11.2 |
+| AUD-019 | PRIOR_CORRECTION_RETAINED | Targeted revision submission and planning feedback implemented. Frontend integration remains pending. | A10, A11.8 |
+| AUD-020 | ARCHITECTURE_RECONCILED | Legacy rule generation retired. AI-only recommendation generation retained with lifecycle protection. | A9.5, A9.10, A11.8 |
+| AUD-021 | PRIOR_CORRECTION_RETAINED | Invalid Data Science prerequisite reference corrected. | A9.7 |
+| AUD-022 | PRIOR_CORRECTION_RETAINED | OOP syllabus category inconsistency corrected. | A9.7 |
+| AUD-023 | PRIOR_CORRECTION_RETAINED | OOP prerequisite metadata alignment corrected. | A9.7 |
+| AUD-024 | PRIOR_CORRECTION_RETAINED | Duplicate identifier and malformed prerequisite graph rejection verified within original validator scope. | A9.7, A11.5 |
+| AUD-025 | PRIOR_CORRECTION_RETAINED | CSV and JSON prerequisite metadata differences aligned. | A9.7 |
+| AUD-026 | DEFERRED_CONTENT_ENHANCEMENT | Historical personalization metadata coverage limitation retained. A11 does not populate missing curriculum metadata. | A9.7 |
+| AUD-027 | DEFERRED_CONTENT_ENHANCEMENT | Historical default study-duration quality limitation retained. Educational calibration not completed. | A9.7 |
+| AUD-028 | PRIOR_CORRECTION_RETAINED | Existing curriculum synchronization, preserved identifiers and repeated-import behavior verified. Broader importer concurrency and historical reconciliation remain outside scope. | A9.7 |
+| AUD-029 | CORRECTED_WITH_LIMITATIONS | Original validation gate and runtime question validation connected. Deliberately mismatched registry/importer source-path configuration remains a residual concern. | A9.7, A11.5 |
+| AUD-030 | PRIOR_CORRECTION_RETAINED | Prerequisite validation connected to curriculum importer. | A9.7 |
+| AUD-031 | DEFERRED_CONTENT_ENHANCEMENT | Learning material coverage remains concentrated in Python. Additional course content and external URL verification remain pending. | A9.7 |
+| AUD-032 | PRIOR_CORRECTION_RETAINED | Assessment working-directory correction retained within documented scope. Other maintenance script portability is not universally established. | A9.7 |
+| AUD-033 | PARTIAL_REMAINING | Argon2 dependency declaration correction retained. Full direct dependency audit and clean-environment installation remain pending. | A9.8 |
+| AUD-034 | DEFERRED_MAINTENANCE | Legacy hardcoded course identifier maintenance risk remains. Maintenance scripts were not executed or rewritten. | A9.8 |
+| AUD-035 | PRIOR_CORRECTION_RETAINED | Minimum study allocation correction verified within documented planner constraints. | A9.6 |
+| AUD-036 | PRIOR_CORRECTION_RETAINED | Unsafe study-duration conversion rejected within tested adapter scope. | A9.6 |
+| AUD-037 | PRIOR_CORRECTION_RETAINED | Cross-learner adaptive comparison protection retained. | A9.6 |
+| AUD-038 | PRIOR_CORRECTION_RETAINED | Cross-course adaptive comparison protection retained. | A9.6 |
+| AUD-039 | PRIOR_CORRECTION_RETAINED | Allocation-only adaptive change reporting corrected. | A9.6 |
+| AUD-040 | PRIOR_CORRECTION_RETAINED | Explicit null protection retained for required profile fields. Full frontend input contract remains to be checked. | A9.8, A11.4 |
+| AUD-041 | PRIOR_CORRECTION_RETAINED | Boolean and invalid profile course identifiers rejected in documented scope. | A9.8, A11.4 |
+| AUD-042 | ISOLATED_PROTECTION_VERIFIED | Quiz transaction rollback and mastery write protection verified. Every possible database connection-loss and post-commit response failure is not established. | A9.10, A11.2 |
+| AUD-043 | PRIOR_CORRECTION_RETAINED | Invalid direct-service quiz answer options rejected. | A9.8, A11.2 |
+| AUD-044 | CORRECTED_WITH_LIMITATIONS | Adapter and weighted evidence validation strengthened. Arbitrarily malformed persisted evidence and every direct service entry point are not universally certified. | A9.8, A11.7 |
+| AUD-045 | ORIGINAL_DATABASE_PENDING | Isolated historical repair and weighted-policy recalculation completed within their respective evidence scopes. Original historical mastery reconciliation remains unauthorized. | A9.10, A11.7 |
+| AUD-046 | ISOLATED_PROTECTION_VERIFIED | Composite learner-topic mastery uniqueness installed and tested in isolated database. | A9.10 |
+| AUD-047 | VERIFIED_A11_SCOPE | Progress completion and examination eligibility use consistent academic mastery threshold in authenticated transition scenarios. | A11.7, A11.8 |
+| AUD-048 | BACKEND_PROTECTED_RESIDUAL | Backend examination history is learner/course scoped. Universal standalone foreign-history validation closure is not established by A11.8. | A7.9, A11.8 |
+| AUD-049 | POLICY_REVIEW_PENDING | Count-based unlock and syllabus-prefix examination question selection remain a separate policy concern. A11.8 verifies threshold crossing, not arbitrary non-prefix completion semantics. | A7.9, A11.8 |
+| AUD-050 | ISOLATED_PROTECTION_VERIFIED | Examination attempt numbering uniqueness and concurrent submission protection verified in isolated testing. | A9.10 |
+| AUD-051 | ORIGINAL_DATABASE_PENDING | Current examination validator and isolated historical records have documented verification. Original incorrect historical examination records still require authorized reconciliation. | A9.10 |
+| AUD-052 | ARCHITECTURE_RECONCILED | Stale legacy quiz recommendation correction retained; original rule generator subsequently retired. | A9.5 |
+| AUD-053 | ARCHITECTURE_RECONCILED | Material completion separated from AI recommendation completion. Explicit lifecycle transitions retained. | A9.5, A9.11 |
+| AUD-054 | VERIFIED_WITH_LIMITATIONS | Examination-context integrity validation has been implemented and exercised in prior correction scopes. A11.8 verifies valid exam evidence propagation; low-score planning cap is not independently established by that run. | A9, A11.8 |
+| AUD-055 | ARCHITECTURE_RECONCILED | Legacy rule generation retired. AI planning restricted to selected enrolled course in documented tests. | A9.5, A9.11 |
+| AUD-056 | ISOLATED_PROTECTION_VERIFIED | Canonical active AI recommendation reuse and uniqueness protections verified in isolated sequential and concurrency testing. | A9.10, A11.8 |
+| AUD-057 | PRIOR_CORRECTION_RETAINED | Superseded recommendation reactivation blocked. Existing lifecycle transition protection retained. | A9.5, A9.10 |
+| AUD-058 | PRIOR_CORRECTION_RETAINED | Malformed historical analysis snapshot rejection and recovery verified. | A9.6 |
+| AUD-059 | CORRECTED_WITH_LIMITATIONS | Immutable revision snapshots implemented for new assignments. Legacy incomplete snapshots preserved and rejected; historical backfill remains pending. | A10 |
+| AUD-060 | ISOLATED_PROTECTION_VERIFIED | Unique attempt-question revision answer constraint installed and verified through actual isolated database rejection. | A9.10, A10 |
+| AUD-061 | PRIOR_CORRECTION_RETAINED | Duplicate assigned revision question identifiers rejected. | A10 |
+| AUD-062 | OFFLINE_PROVIDER_VERIFIED | Unsafe non-STOP provider responses rejected within mocked provider and authenticated HTTP scopes. Current live provider compatibility remains outside A11. | A9.9, A11.6 |
+| AUD-063 | OFFLINE_PROVIDER_VERIFIED | Malformed provider responses converted to controlled failures or fallback in documented scopes. | A9.9, A11.6 |
+| AUD-064 | ORIGINAL_DATABASE_PENDING | Isolated migration chain advanced to a113b2a9e701. Original database migration and deployment remain unauthorized. | A9.10, A11.3, A11.7 |
+
+### Disposition accounting
+
+| Disposition | Findings |
+|---|---:|
+| ARCHITECTURE_RECONCILED | 4 |
+| BACKEND_PROTECTED_RESIDUAL | 2 |
+| CLOSED_IN_TESTED_SCOPE | 1 |
+| CORRECTED_WITH_LIMITATIONS | 4 |
+| DEFERRED_CONTENT_ENHANCEMENT | 3 |
+| DEFERRED_MAINTENANCE | 1 |
+| ISOLATED_PROTECTION_VERIFIED | 6 |
+| OFFLINE_PROVIDER_VERIFIED | 2 |
+| ORIGINAL_DATABASE_PENDING | 3 |
+| PARTIAL_REMAINING | 1 |
+| POLICY_REVIEW_PENDING | 1 |
+| PRIOR_CORRECTION_RETAINED | 23 |
+| RECONCILED_ISOLATED | 2 |
+| VERIFIED_A11_SCOPE | 9 |
+| VERIFIED_WITH_LIMITATIONS | 2 |
+| Total | 64 |
+
+### Verification accounting
+
+- Accepted cumulative verification ledger before A11.9B: 220463 checks.
+- A11.8B accepted checks: 471.
+- A11.8E-R/A11.9A-R accepted checks: 294.
+- The interrupted 289-check transition was not counted again.
+- Historical audit totals use different accounting scopes and must not be directly summed with the current mixed-check ledger.
+- Counts include repeated assertions, source integrity checks and runtime observations; they are not independent feature or test-case counts.
+- A11.9B is documentation verification, not additional application runtime coverage.
+
+### Accepted evidence index
+
+#### A11.1
+- `LEARNOVA_A11_1C_DIAGNOSTIC_REGRESSION_20261206_193136_040102.txt`
+  SHA256: `98ABA5E866403B22F5314E28A159061D9D4F4F1F4D643C4639E11D398994BF1A`
+
+#### A11.2
+- `LEARNOVA_A11_2C_R_QUIZ_REGRESSION_20261206_195302_748969.txt`
+  SHA256: `69525C4CC0E90B0948C18F713F019950A6EDD7E9CF4C416FAE441CF065AB84E4`
+- `LEARNOVA_A11_2D_QUIZ_CONCURRENCY_20261206_200128_829365.txt`
+  SHA256: `3B2E5E9FDEBDD7D3DCEC1040A799FAC6BCB118129879E6AF86F65493E9349D57`
+
+#### A11.3
+- `LEARNOVA_A11_3B2C_R_MIGRATION_20261206_213311_028143.txt`
+  SHA256: `AAFC4C695C958E2D823F3A596C75C38F9BA8E759B8FE12844DD9C47B7458E6F5`
+- `LEARNOVA_A11_3C1_PRACTICE_REGRESSION_20261206_213748_121358.txt`
+  SHA256: `7BF5F79C384E04C8F4EBD04912819505E5F51295685D2792A09C794A9E45B5FE`
+- `LEARNOVA_A11_3C2_CONCURRENCY_20261206_220006_150033.txt`
+  SHA256: `AF0C604CF1BD85C7874F7D1246C14ABAD06C2036082B85457F9FB5302EBBABBB`
+
+#### A11.4
+- `LEARNOVA_A11_4C2_PROFILE_REGRESSION_20261206_222249_008469.txt`
+  SHA256: `ABBD5B7FD8E74D1C93669E4CAB52A28D7A16C95E95E1BA4D63514B45B30A5E73`
+
+#### A11.5
+- `LEARNOVA_A11_5B3_RUNTIME_CORRECTION_20261207_155236_678991.txt`
+  SHA256: `94ED3E4C283A66E2754F97A2DA0C88FF7DF70B49029BF8B5326A31EDE32DDA14`
+- `LEARNOVA_A11_5B4_B_R2_AUTHENTICATED_20261207_160452_720219.txt`
+  SHA256: `C5383D84F0AC3FFFB23D3B3C26085D72D6FEDE1767479AA647EB713020B1D9F8`
+- `LEARNOVA_A11_5B5_A11_6A_TRANSITION_20261207_160922_260690.txt`
+  SHA256: `436F2EF78506F3EAEF0387DE5EC5652B0C45C8A702468733CD4D7CA68F9915FE`
+
+#### A11.6
+- `LEARNOVA_A11_6D_AUTHENTICATED_EXPLAINER_20261207_162210_588425.txt`
+  SHA256: `0C8EDCC77FBD67C122A66E2C3973EA986AEB879271DFAF1E9FD34381FAB1884F`
+- `LEARNOVA_A11_6E_A11_7A_TRANSITION_20261207_162843_855743.txt`
+  SHA256: `6FABAB6B91F93953A8E0927463C636B8259CD6D0122A5363D7D22B9ED7FB28D6`
+
+#### A11.7
+- `LEARNOVA_A11_7D_ACTIVATION_20261207_172841_246562.txt`
+  SHA256: `C072CD78204C810945BA8B5186A342686F591B2FE5B0180D5C6E2D751120B2A6`
+- `LEARNOVA_A11_7E_R_AUTHENTICATED_RECOVERY_20261207_174255_812489.txt`
+  SHA256: `FAD44BB2D0486E5F8C5D0095EFD2D1388E4F41ED63084FF6B4AAC0662F5EEE5E`
+- `LEARNOVA_A11_7F_A11_8A_TRANSITION_20261207_174825_673208.txt`
+  SHA256: `4AA7BCB8D755A1E1413BF5A70194F8298A28ACD3821B7049C043F5CFE228BD09`
+
+#### A11.8
+- `LEARNOVA_A11_8B_CONNECTIVITY_REGRESSION_20261207_175531_052774.txt`
+  SHA256: `3419A7E383D6180E4B0610A9B848C0CC88B31645621F188D14DFD5D1C02C050C`
+
+#### Formal acceptance records
+
+- `LEARNOVA_A11_6_EXPLAINER_ACCEPTANCE_20261207_162843_855743.json`
+  SHA256: `75E63A62A8F4B4B31BC9BC15BCDBEF58AA7E5329A65A40233DB2AB856F22906D`
+- `LEARNOVA_A11_7_MASTERY_ACCEPTANCE_20261207_174825_673208.json`
+  SHA256: `EA6EF335CDAA850A001710A8C945756F023090C955796AF9F75CDFCCBEB246C7`
+- `LEARNOVA_AUD_017_ACCEPTANCE_20261207_160922_260690.json`
+  SHA256: `0927F3B47142270FCD2A6887F4D5A6E8FDFC61CB0B6D01277794E5A5CB391233`
+- `LEARNOVA_A11_8_CONNECTIVITY_ACCEPTANCE_20261207_180945_614064.json`
+  SHA256: `52494DF18B6DD63D44D0F0E0874EF6976A0C289D8A985B80A5C6B8AEB5FBAFCC`
+- `LEARNOVA_A11_8E_R_A11_9A_R_TRANSITION_20261207_180945_614064.txt`
+  SHA256: `AAB20ACEB37D33C5AAD4E5F40E27C165D5A8E66F379A32B5D32F5D63023E4671`
+
+### Historical execution inventory
+
+Historical report status is recorded as observed. Interrupted executions are retained as evidence and are not automatically counted as accepted tests.
+
+| Report | Recorded status | SHA256 |
+|---|---|---|
+| `LEARNOVA_A11_1A_DIAGNOSTIC_SOURCE_20261206_191717_933402.txt` | SUCCESS | `E0813820D486CE46C7DE2F9E76683E8405C8AE5BB605531DECE7CEA5B0A04B76` |
+| `LEARNOVA_A11_1B_DIAGNOSTIC_IMPLEMENTATION_20261206_192658_664655.txt` | SUCCESS | `F961D14373C9782399FFD0CA5255C2382EAD1BC854E4230C41847D1E8961C613` |
+| `LEARNOVA_A11_1C_DIAGNOSTIC_REGRESSION_20261206_193136_040102.txt` | SUCCESS | `98ABA5E866403B22F5314E28A159061D9D4F4F1F4D643C4639E11D398994BF1A` |
+| `LEARNOVA_A11_2A_R_QUIZ_SCORING_SOURCE_20261206_193641_019180.txt` | SUCCESS | `A39351DDED3227F416449148623DCBA26C5BE879C1F6881A7E0E7D09A229FDB0` |
+| `LEARNOVA_A11_2B_QUIZ_SCORING_IMPLEMENTATION_20261206_194043_156170.txt` | SUCCESS | `F20B652AD5B09015D3E6C17D7D4EF91A35FA9912312EC50FBE5935093D3E6A78` |
+| `LEARNOVA_A11_2C_QUIZ_SCORING_REGRESSION_20261206_194514_061652.txt` | INTERRUPTED | `20F8DBF50D6FEF5F04E3DF00E4EA9E4EA027DFF0F0DDC9CB157663F7CC493462` |
+| `LEARNOVA_A11_2C_R_QUIZ_REGRESSION_20261206_195302_748969.txt` | SUCCESS | `69525C4CC0E90B0948C18F713F019950A6EDD7E9CF4C416FAE441CF065AB84E4` |
+| `LEARNOVA_A11_2D_QUIZ_CONCURRENCY_20261206_200128_829365.txt` | SUCCESS | `3B2E5E9FDEBDD7D3DCEC1040A799FAC6BCB118129879E6AF86F65493E9349D57` |
+| `LEARNOVA_A11_3A_QUIZ_GENERATION_SOURCE_20261206_200435_672400.txt` | SUCCESS | `5D364D4D3D6C8B013A15BAC6D6FB93A39D796020CAAC32C82422F77F424E78F4` |
+| `LEARNOVA_A11_3B1_D_GENERATOR_DIAGNOSIS_20261206_202146_489295.txt` | DIAGNOSIS COMPLETE | `A7713F87AAC0BAE454215F8EA64DD3E80EA7EBB6AF42E3A674F08E52D76277FE` |
+| `LEARNOVA_A11_3B1_R_PRACTICE_ENGINE_20261206_203331_507940.txt` | SUCCESS | `7BDDAB51C4FE3870C0B2B3753F453D06640D422AF2E15D6DE4F0B53E985F1AF6` |
+| `LEARNOVA_A11_3B2A_PRACTICE_API_20261206_203719_758174.txt` | SUCCESS | `0EEFCFA9C531EEC6651C5356645B6DAAD47115B7F0F1C846876E3DAD06973894` |
+| `LEARNOVA_A11_3B2B_INSTALLATION_20261206_212233_440952.txt` | INTERRUPTED | `C3F343AA0D05E5D1AECC3054D57A0F08E132B8E950A70738CD4FC807A6D8E571` |
+| `LEARNOVA_A11_3B2B_R_INSTALLATION_20261206_212608_673584.txt` | SUCCESS | `A99E8E40786DB7467AA04EB621EB954DEAC5986A9C4262BD119B7E8755B51153` |
+| `LEARNOVA_A11_3B2C_PRACTICE_MIGRATION_20261206_212959_934360.txt` | INTERRUPTED | `EF6A4C140AD498FDCEA5F8D41B6F39F93E4A3B9D08B8640F043EE2D42FDB368D` |
+| `LEARNOVA_A11_3B2C_R_MIGRATION_20261206_213311_028143.txt` | SUCCESS | `AAFC4C695C958E2D823F3A596C75C38F9BA8E759B8FE12844DD9C47B7458E6F5` |
+| `LEARNOVA_A11_3C1_PRACTICE_REGRESSION_20261206_213748_121358.txt` | SUCCESS | `7BF5F79C384E04C8F4EBD04912819505E5F51295685D2792A09C794A9E45B5FE` |
+| `LEARNOVA_A11_3C2_CONCURRENCY_20261206_220006_150033.txt` | SUCCESS | `AF0C604CF1BD85C7874F7D1246C14ABAD06C2036082B85457F9FB5302EBBABBB` |
+| `LEARNOVA_A11_4A_PROFILE_SOURCE_20261206_220257_192637.txt` | SUCCESS | `1023F49F22B97116064536BE9DD65355B00EDD2B5F69DAE73FE935E065513ECD` |
+| `LEARNOVA_A11_4B_PROFILE_IMPLEMENTATION_20261206_221530_338165.txt` | SUCCESS | `A88DB2FC34923AD763382ADDB7827E37BA2FB159C942967B9F61CC56EA686293` |
+| `LEARNOVA_A11_4C1_ONBOARDING_DIAGNOSIS_20261206_222053_818351.txt` | DIAGNOSIS COMPLETE | `24EF2927570EF00AFE0AABAD48EC3962B090A191BF385F2E6363E50AE0712C53` |
+| `LEARNOVA_A11_4C2_PROFILE_REGRESSION_20261206_222249_008469.txt` | SUCCESS | `ABBD5B7FD8E74D1C93669E4CAB52A28D7A16C95E95E1BA4D63514B45B30A5E73` |
+| `LEARNOVA_A11_4C_PROFILE_REGRESSION_20261206_221739_668049.txt` | INTERRUPTED | `13947FDCF45E16A7D4CC4027FCF828DE8EECC078FE2E45CDED11DC4200DE64FE` |
+| `LEARNOVA_A11_5A_R2_IMPORTER_RECOVERY_20261207_154225_581192.txt` | SUCCESS | `9AF04C54217940923009C6277AAE0837A677768399E5A95AEC0CF017322B4814` |
+| `LEARNOVA_A11_5A_R_VALIDATOR_INTEGRATION_20261207_152752_847027.txt` | INTERRUPTED | `41D116261862EBC8CD6076BB3EEE6718CD2BE11A2D468681652A8CD710FD6F30` |
+| `LEARNOVA_A11_5A_VALIDATOR_INTEGRATION_20261207_152609_643508.txt` | INTERRUPTED | `D9F42131CC1E137D343C5CA62316074CF5BE5C5C5EF05CE8D863C3F5C8C18F6C` |
+| `LEARNOVA_A11_5B1_RUNTIME_BOUNDARY_20261207_154546_952739.txt` | SUCCESS | `05F07A33DB5522E4DA27A762BE1C9DC3C60714B8EF21A93252BA2F0AD9404E74` |
+| `LEARNOVA_A11_5B2_MALFORMED_RUNTIME_20261207_155022_139148.txt` | SUCCESS | `B6CACE382A51242F548A4C8B3D59F9BAC8B13F4BD8A8AF01DF47FC1197EDABE5` |
+| `LEARNOVA_A11_5B3_RUNTIME_CORRECTION_20261207_155236_678991.txt` | SUCCESS | `94ED3E4C283A66E2754F97A2DA0C88FF7DF70B49029BF8B5326A31EDE32DDA14` |
+| `LEARNOVA_A11_5B4_A_INTEGRATION_20261207_155453_067748.txt` | SUCCESS | `F48AB4B72FE4F85B3796DDB172180ABD28FBB154B13C9D853BDA5E0B60DBF2DA` |
+| `LEARNOVA_A11_5B4_B_API_REGRESSION_20261207_160007_839688.txt` | INTERRUPTED | `45D2F2DD592070A767468DBC9BA47B2DEF629D8AAF2132D917CC755A0A5C2CEF` |
+| `LEARNOVA_A11_5B4_B_R1_API_CONTRACTS_20261207_160129_292799.txt` | INTERRUPTED | `6557B5A3345484D3DDFBED7521F2EFB6660E65EE85384A7F3A19F4D791E21A4D` |
+| `LEARNOVA_A11_5B4_B_R2_AUTHENTICATED_20261207_160452_720219.txt` | SUCCESS | `C5383D84F0AC3FFFB23D3B3C26085D72D6FEDE1767479AA647EB713020B1D9F8` |
+| `LEARNOVA_A11_5B5_A11_6A_TRANSITION_20261207_160922_260690.txt` | SUCCESS | `436F2EF78506F3EAEF0387DE5EC5652B0C45C8A702468733CD4D7CA68F9915FE` |
+| `LEARNOVA_A11_6B_EXPLAINER_BOUNDARY_20261207_161358_633114.txt` | SUCCESS | `1E24916CEC06F5F574C6746001DB6B6935754FD1C87E7AB76E29BB6A85D200B8` |
+| `LEARNOVA_A11_6C_EXPLAINER_INTEGRATION_20261207_161801_316771.txt` | SUCCESS | `15425BF3F327A16CE0D08AA6BE56A4AE38193E707EEA8EDEB95FB5AAC06A908A` |
+| `LEARNOVA_A11_6D_AUTHENTICATED_EXPLAINER_20261207_162210_588425.txt` | SUCCESS | `0C8EDCC77FBD67C122A66E2C3973EA986AEB879271DFAF1E9FD34381FAB1884F` |
+| `LEARNOVA_A11_6E_A11_7A_TRANSITION_20261207_162843_855743.txt` | SUCCESS | `6FABAB6B91F93953A8E0927463C636B8259CD6D0122A5363D7D22B9ED7FB28D6` |
+| `LEARNOVA_A11_7B_MASTERY_DIFFERENTIAL_20261207_163412_023523.txt` | SUCCESS | `3272C5E30F633F1A85BF759155C0D8E416045B89DBC4FDA63ABBF9558986CB85` |
+| `LEARNOVA_A11_7C_D_MASTERY_PREPARATION_20261207_163932_698878.txt` | SUCCESS | `FA9E29F93BC9B58E7C3D8E80097AF9B3001DBB689F9F7F791F504A97E276863D` |
+| `LEARNOVA_A11_7D_ACTIVATION_20261207_172841_246562.txt` | SUCCESS | `C072CD78204C810945BA8B5186A342686F591B2FE5B0180D5C6E2D751120B2A6` |
+| `LEARNOVA_A11_7D_RUNTIME_20261207_164426_572757.txt` | INTERRUPTED | `BCCAEB184AD1E0C750C89CB551ACBD8E0D630426777C893FCA3B94E1B1C40A7A` |
+| `LEARNOVA_A11_7D_RUNTIME_R_20261207_164837_659596.txt` | SUCCESS | `926892221C47C0A8ECB7F04DF934B205A85A120928082F5CEB86FE059F027BDC` |
+| `LEARNOVA_A11_7E_AUTHENTICATED_MASTERY_20261207_173508_996723.txt` | INTERRUPTED | `DFA3F09482CFF73A85910A8DDAA8F524C566A1BD66D6A27394376180B95D161F` |
+| `LEARNOVA_A11_7E_R_AUTHENTICATED_RECOVERY_20261207_174255_812489.txt` | SUCCESS | `FAD44BB2D0486E5F8C5D0095EFD2D1388E4F41ED63084FF6B4AAC0662F5EEE5E` |
+| `LEARNOVA_A11_7E_R_CONTRACT_20261207_173739_943953.txt` | SUCCESS | `C991BE54A4640E9F349176BE4B7027FF1215E5D02076BE72884B9A14BCFA3391` |
+| `LEARNOVA_A11_7F_A11_8A_TRANSITION_20261207_174825_673208.txt` | SUCCESS | `4AA7BCB8D755A1E1413BF5A70194F8298A28ACD3821B7049C043F5CFE228BD09` |
+| `LEARNOVA_A11_8B_CONNECTIVITY_REGRESSION_20261207_175531_052774.txt` | SUCCESS | `3419A7E383D6180E4B0610A9B848C0CC88B31645621F188D14DFD5D1C02C050C` |
+| `LEARNOVA_A11_8E_A11_9A_TRANSITION_20261207_180628_526774.txt` | INTERRUPTED | `4439EC75B172A21B7617FB1D341526BF091E661700D8D4BB362403B1F7DE893B` |
+
+### Current application source checkpoints
+
+The following source fingerprints supersede older hashes for the same paths without invalidating historical evidence.
+
+| Source path | SHA256 |
+|---|---|
+| `ai_engine/__init__.py` | `D75F32FB61740245D9685D63E574ADF930EC11F71A155762A093FF320E3642DF` |
+| `ai_engine/common/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `ai_engine/common/course_config.py` | `8D976627A941F5AA42AEB7028B8F62ADC57658EA18A1D3BB86AD9F50AE7E8BF6` |
+| `ai_engine/common/schemas.py` | `306454BC51414D4ADB121B988AD4D66FF1071291B5573FD544D80DEE86BF3C7E` |
+| `ai_engine/learner_analysis/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `ai_engine/learner_analysis/analysis_pipeline.py` | `584A2E0CF1B0321EDDB4884523F2114D05466B70CF1AE0B536BE1E20C7C2F890` |
+| `ai_engine/learner_analysis/diagnostic_report.py` | `A65A778D815163D070BC1DDEAFA3B10AE8A2AC4B1E211C332682E24090D39ACE` |
+| `ai_engine/learner_analysis/diagnostic_workflow.py` | `15C5B611C25AE4F2AFC88FCCF340A7100318DDFDFC20EC7ED954E2E04A61556D` |
+| `ai_engine/learner_analysis/knowledge_gap.py` | `4CBDFFD038E6D96E791FE7B57AFE9E94D50BAB88343A65FE2456F9ECA88FB7FE` |
+| `ai_engine/learner_analysis/mastery.py` | `72A9F487DEF5B20BA7A6577D187D57E9B70D6D19433F86E76BEDC4C6B73CAD1F` |
+| `ai_engine/learner_analysis/performance_analysis.py` | `CA5710D98D7999483B0C49DB04D65B30F5F1AED79A7C60525AEC1B5BCA277CCD` |
+| `ai_engine/learner_analysis/profile.py` | `239308F471C7442A24502E6A682341380752C7AE00C810885FFEA0A45743BE62` |
+| `ai_engine/learner_analysis/progress_tracking.py` | `478DBEF2C982CEFA200D9364B2EB03ADC0D914A09A0C1FA63C00CF5553C217D1` |
+| `ai_engine/llm/__init__.py` | `1E2BECA22E434DB40062EB3EA97B2D9058174B16B16AD34850C8EA0FF5344E61` |
+| `ai_engine/llm/ai_explainer.py` | `BAD795242F53B134780E434ABF963CE9DA59B6DCF6F8B60D4D9DE66FD244C9A3` |
+| `ai_engine/recommendation/__init__.py` | `B80F0D382F6700F674BA5EC33130D3BEB5CABE999DAE646C3D6527531EA9E439` |
+| `ai_engine/recommendation/adapter.py` | `5EB5A5F4B189136EA907A440BBA9AC25BFF7A54BC076FA05B9E0B890F5B9D9E6` |
+| `ai_engine/recommendation/adaptive_learning.py` | `B6DA2D80ED9E18A02EC035976A011C762843F4C95C772865FE6FDAC701D86933` |
+| `ai_engine/recommendation/config.py` | `BF63F30033DF03431767491DCBD5DFF0F93527449503B4835A4ACF978A03E20A` |
+| `ai_engine/recommendation/plan_adapter.py` | `0B50C8DCE939C1B8C64512D8AD13040F333A39AB29DBB6B15930C47EBAE0DD75` |
+| `ai_engine/recommendation/reason_text.py` | `AB28DCF244C138A7AD7D4A8FCC0C3C208E48F30E386F7820716EA17E447C2372` |
+| `ai_engine/recommendation/study_planner.py` | `069CEDD2A83FC8B460340124E780375224B478EFF367B96FE0FBCE1E44B18BB0` |
+| `ai_engine/recommendation/topic_recommender.py` | `E6318E9BFCA1E76F964B29F85194DFF3403551CDD8DB2E85356E76160AF8C27F` |
+| `assessment/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `assessment/question_management/loader.py` | `37D1FD51443CA6E30EF37B0F95112E07F7AFD656C2BA0C0D890AC86D5F8892CF` |
+| `assessment/question_management/validator.py` | `0E38BFB9B74E9426CFCD024334AFCF38FFAEE8E230B21D4B81D36542078B8A59` |
+| `assessment/scoring/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `assessment/scoring/evaluator.py` | `BB9D3768511E05C55BF2F656C63FE389FE0C0ADEFC3DC8BFB0621521A1C1766E` |
+| `assessment/scoring/exam_manager.py` | `808ADFDD5DA9F205278CBE8AB5316164AF3EF7A1E95EA1BC0093A8DF5857F4C7` |
+| `assessment/scoring/initial_assessment.py` | `33B1A334EA5C36FB11A603A8FE24B5F9BC99F77F7F0FF2808C6781F7279A93C2` |
+| `assessment/scoring/quiz_generator.py` | `106390550F4DD4AD8B8FD526C28D6A2AA6C899A24657A05F2D84AAC3607AD628` |
+| `assessment/scoring/score_quiz.py` | `48F2AC5B79C6332C8A08F8A90DDDA191FA129546BB1768A93DEEA74CC1859C1D` |
+| `assessment/scoring/targeted_revision.py` | `FD9AC0EDCEA9E2829DF8E4D453CFB477531074B4B248134CDEEFA70864E9FD14` |
+| `backend/app/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `backend/app/core/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `backend/app/core/config.py` | `316CD89B4E975875B7AB14034EA06BE21D67D4D3CD602974C43560418C89920E` |
+| `backend/app/core/security.py` | `AFBE678B006A54DB1089BB826786015E98348A34DAD4A0EA60D034E01DCFCC5B` |
+| `backend/app/db/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `backend/app/db/database.py` | `D63FC09CBE2E597D3E6DFF7C569ECE83C437DD8562A2A3825B92EEFDF1BA65D2` |
+| `backend/app/main.py` | `5B4D67AF957ADA6E37B066094885799775B621B578B5D095E3D59C3D72169750` |
+| `backend/app/models/__init__.py` | `717B2ECE4C196D0820257E6BD853770B681C4598A7623C69A3C1E07EDB0A2115` |
+| `backend/app/models/ai_conversation.py` | `65A4D7B7372ED31A31C529DAA11A44C30071A2649C08428DE5DD82E58C9123D8` |
+| `backend/app/models/ai_message.py` | `071854EB9E99549DB2FBDE2EE9071FB89CF8B345FEAABA5DCBD8CE6FEE748829` |
+| `backend/app/models/ai_practice_attempt.py` | `2DF12B7CECF7FEC4DC907338C4D424FF42EC28BB1667D2823F6EFEFB0AC32B57` |
+| `backend/app/models/category.py` | `B544D0054C959BBAC0CED3AA294B8AEC86B2BF6DB5690BC66C7094AED3F48FFA` |
+| `backend/app/models/course.py` | `F0E682A1287E1189F56685B059BD2E2CEEE6C364ED94840F3FAA2B188C3A3614` |
+| `backend/app/models/course_enrollment.py` | `9B6BDE15D86C92AA999F678E428CF06A6FAA52F93AC94300D550897B371D08B6` |
+| `backend/app/models/diagnostic_assessment.py` | `B8707A7C589118BDE2E222CD30E2E31040F07735E17A86304902128067656AE6` |
+| `backend/app/models/exam_attempt.py` | `D268F549BEEA21A323DE3F2783D3810052DA58E15948F89501852C4944C234B1` |
+| `backend/app/models/learner_analysis_snapshot.py` | `9F29CF42277C540503FBBD65A557033986047B093846C84F748DA002FDA95CF5` |
+| `backend/app/models/learner_profile.py` | `04C53558D96CDB562421AA14DE69165D8EC22C10409C366EEF2758BA7DCE5A3D` |
+| `backend/app/models/learning_material.py` | `872392B459617713A2A17B3F54B59F5BF822AE660C354CC623362A197AC5A38A` |
+| `backend/app/models/learning_progress.py` | `813A206EDD8916399EB42D4FA685072A191AAF38E903E90FD740384425D3730A` |
+| `backend/app/models/question.py` | `3F3462B46740C6FD0237B1EA1CE63BB45EB060E4C5A1D1E115917D3F1DAC6F95` |
+| `backend/app/models/quiz.py` | `3D9A550B70E206C2AD812CD61A99CC5CAAB1B1B437C6B04E34968DBCB17F4845` |
+| `backend/app/models/quiz_answer.py` | `8FCE0C602BAC279F6D4081D8DF780EF1CF901796505F94E7F305A806A70D97AD` |
+| `backend/app/models/quiz_attempt.py` | `9BD9B59886C49D62FCB0C1238A091BA6570FED4C0B3802064B5EB46321BBE991` |
+| `backend/app/models/recommendation.py` | `1185CB5D09DB56DB484750CCC391E982B98B326D90784E73C26785B4B02B98D8` |
+| `backend/app/models/targeted_revision_answer.py` | `4D9F94256BC5E89B818FCB06C467577EEF665A84D06F0453AA00ACEB81534911` |
+| `backend/app/models/targeted_revision_attempt.py` | `6FE612F1E31C97C80A93933F30F4DCCBBFD4A1C0B457BA6962C51E53C1D7C074` |
+| `backend/app/models/topic.py` | `1F0392119C1F510C2A5C9CFAF72286284002784152C87BFCC830AFD5E2183E64` |
+| `backend/app/models/topic_mastery.py` | `65D33AAC6E941C5C0DA7C18BF3FE392596CB3E73D7D2D2A131B94519A63C9045` |
+| `backend/app/models/user.py` | `F25398336BFDC2F06DEC17351AF8A554C8B3B90E2ACC8FCE43D99422D902079D` |
+| `backend/app/routers/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `backend/app/routers/ai_learner_analysis.py` | `EBA20BDBC7A52D3FA738A35B560E9C694390863E1ACB6A7EB20AA1D1B6972EE7` |
+| `backend/app/routers/ai_practice.py` | `0E3EE42136E5754A6FC4543A359492429049F07C71AB562EAE1FA882C6454FE9` |
+| `backend/app/routers/ai_progress.py` | `4C3FACF55A21A1BF42DDCD92048406A17D3F35F134F871B839A3A8AD2C0C035D` |
+| `backend/app/routers/ai_tutor.py` | `9F83B84447E43824E48D62A5187CC447B762B78861F5448FA3CB90585FC9CD93` |
+| `backend/app/routers/auth.py` | `CDE9324246DE177032A43D427F97DF8303496954B585B586CACB3F651FAE5542` |
+| `backend/app/routers/course_enrollment.py` | `92FC8F257DD04B7A835A4350FF95A04F07FA1CA6F8B197A9317D85B19F69B7D0` |
+| `backend/app/routers/courses.py` | `FB966CB5E87630A565FB3286F35D88F210E79053BAA90578A41FD8D2E1AA74E5` |
+| `backend/app/routers/dashboard.py` | `DF16BF7B27E1CEABCC181C4E06406EA1C9E81BF349CCD3AFB2CE4FBFDB3F762D` |
+| `backend/app/routers/diagnostic_assessment.py` | `3DF8C9D53504769BB661169E1E0B8D37FE29DA86D14003B2C13A36C2E5DA48D7` |
+| `backend/app/routers/exam.py` | `7780FB9A7E9F218541D739E1FDE49589F0ED8A41232A21157424640547CD3B31` |
+| `backend/app/routers/learner_profile.py` | `9E5F333A9241307232C7F973BC425201B078BD35A65C9AE157680E973D377202` |
+| `backend/app/routers/learning_material.py` | `EFE217EE8BD3A8B7706CD5B82E7B1093EF25D190AC616D45FD1C39358AD8A954` |
+| `backend/app/routers/learning_path.py` | `743657188EE319C3EF30CFBDB8D1A6E472211B10FE0F30EEA1DBB57369E68C6E` |
+| `backend/app/routers/learning_progress.py` | `F2E2A30086BEC36390E782C2B153CBF81E58586BC0A45C66C5CCA23114751A6A` |
+| `backend/app/routers/quiz.py` | `1F62E75B7567795153559D05ACACFF53F444B4FE8A201A3E63639BA0BBB9DBF7` |
+| `backend/app/routers/quiz_attempt.py` | `E1118071952ECB3562EFA60F8B04146E008488692C2619DC03FA92BFEC1D7015` |
+| `backend/app/routers/recommendation.py` | `33DEA4E7275BACE24CCF377DE2FCEFF3B1158784B998E08AB0DAC5824948173A` |
+| `backend/app/routers/targeted_revision.py` | `931CC51CD873CA493410F8D2C0A968EC8F12A20C97760C68BA1354C99B49F4E0` |
+| `backend/app/routers/topic.py` | `1BA55F88578682FB4B4319963BA35724E29DF5B2B36D6CE596740CCD69582593` |
+| `backend/app/routers/topic_mastery.py` | `89F3B59AF7442C2CB3E9FA8568032C8A7B9D79ACA42AC49F4B60959F8F123792` |
+| `backend/app/routers/users.py` | `563571A67A324E0D78ACCF3D2BB82AD52154D0FAC4F207B1C6DA55B96DE2F84E` |
+| `backend/app/schemas/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `backend/app/schemas/ai_practice.py` | `B43A0B290AEA76764A76789B6605EDE47E0EA08E408C4DD4C95CFA0F5D60BCEC` |
+| `backend/app/schemas/ai_tutor.py` | `E79387031DEF2E87093DB62A08D7C23B69983F5546D48F6062E5D2501BC8AA45` |
+| `backend/app/schemas/course.py` | `4A796DCB17ACB7F8EA73F304B0CC1AD9FCE76FFEA2D0161BF7A0418FDB32E25F` |
+| `backend/app/schemas/course_enrollment.py` | `1AB38AD1DEED839D294C2599AF3FB77B15DAFAB0784B898BE00CB70CA6D0A70E` |
+| `backend/app/schemas/dashboard.py` | `B38637BD41F006E884CCB57044EAE8BFCD98C63D83CCB40DC97FA10ACFC41CE8` |
+| `backend/app/schemas/learner_profile.py` | `0BA63499C67443C372BAF4BC63C2CE87C55289FF24E8E50C2BBF6EDF81409497` |
+| `backend/app/schemas/learning_material.py` | `0C84D31A0D703CB1DF69F8920BA347549CCC0762C229152682F1E5E85450F8CE` |
+| `backend/app/schemas/learning_progress.py` | `D5C3C6D0A62908C4913AB064641F804A7F43673D49660362D1E240C627576546` |
+| `backend/app/schemas/question.py` | `E0556B7FA3AAA257F70D18D98F21EE285EE0AF3869B7D0CCC6D302FB7D5987AD` |
+| `backend/app/schemas/quiz.py` | `F41FDD349EED529617540024EF51442FD2E12F261E390874016BA59C46DC29A7` |
+| `backend/app/schemas/quiz_attempt.py` | `57FAAFDEFC07D27D8779DE91A6A0CA2BAF60478D613832AFC6845EAC76D72D55` |
+| `backend/app/schemas/recommendation.py` | `C279968EEC3150037F454DE8F54A2AB3119AA1118038282DDE3E79A1F649F0CD` |
+| `backend/app/schemas/targeted_revision.py` | `B7963435159A6D1761D9CFB8A1E4E6E7E927F9F8287FE2671F3506DBBAAFF568` |
+| `backend/app/schemas/targeted_revision_attempt.py` | `3D8387294DC046434D75423EC76D13FB8452F19E711EC6FFAC4B3E966B9B9294` |
+| `backend/app/schemas/topic.py` | `0B0B346C30AD977E8B8DE4FE480D8034692C4795ADDEE20CCA1DDF12216B4CC8` |
+| `backend/app/schemas/topic_mastery.py` | `3AEFFD10AFFEB31C848F16870DE736D016E07F007CE629F7DBA0D957B211D34E` |
+| `backend/app/schemas/user.py` | `866DFA2EE7C62CEE6304A7622B73103BACCC3C5069E87BC0797D753BCFD41592` |
+| `backend/app/services/__init__.py` | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
+| `backend/app/services/ai_learner_analysis_service.py` | `33F458E7D61F9F3ECCD64F7D30A33F9B1ED69DF6D7A84F0B0CDE6C62122201EB` |
+| `backend/app/services/ai_practice_quiz_engine.py` | `900482975AD418D4D9393E299770880609059726995412F813A5E54AE08C6209` |
+| `backend/app/services/ai_practice_service.py` | `83E31773C9CEB93EA956A604DDF1117FF20434C8BAE7E6E503C9FD1CA3306D7E` |
+| `backend/app/services/ai_progress_service.py` | `2A68900CC2B3F27010869E754D356D49F3B6071486D05368A297D66069B77969` |
+| `backend/app/services/ai_provider.py` | `6398D194551DED44448C22C5D556C7CE8B15AD71F459D0470B9622F03DFFC7ED` |
+| `backend/app/services/ai_recommendation_context_service.py` | `25668472D5B8FD3E99C148DA59303DF70F849149AE69A585C03067B92EF3A7A9` |
+| `backend/app/services/ai_study_plan_service.py` | `723341629C37C0AF0A26445DABF847C47FEE7C2CDED586DD61E9633D54E75683` |
+| `backend/app/services/ai_tutor_service.py` | `1C4BB94820766416C547A22B87CDD3572E9189E3F1EB3AC82B3F209372A1DD69` |
+| `backend/app/services/course_enrollment_service.py` | `58C0A15170B41327DC1EAEBE986F7D2ED90E605EE0E178DEEC22030749884ED2` |
+| `backend/app/services/course_service.py` | `83DEAFB9F8F194AE6943CF93C83A58B0388DC22A135C78A87055167BEBFF2D21` |
+| `backend/app/services/dashboard_service.py` | `F723E2B2E0AE875DF88EEC4364B93D4F49240032D0845FC7966BC0E8E390A391` |
+| `backend/app/services/diagnostic_assessment_service.py` | `0BCE9E591F7C4EB5A7C15F0E7611D25D69115C41FC0201CA9AE6822EA86D2A27` |
+| `backend/app/services/email_service.py` | `C37164E4E5B62BA0B6C4940897765CFD489F05252787502D030A34B8F4A1D611` |
+| `backend/app/services/exam_result_validator.py` | `CCCC85EB611FDB7C321980BF329B842CE6C174920CA90FF7548D3145DF9B4476` |
+| `backend/app/services/exam_service.py` | `45D53467A01AC119BAA470170A592EA7E56E5D8AABD2E81176A11C82A7E70821` |
+| `backend/app/services/learner_profile_service.py` | `20CE860232F72A93F2DC24E8C7BA58CB3699EC13247FE07042E8A2618AF10976` |
+| `backend/app/services/learning_material_service.py` | `15E7FE888EFB6C5E5DCD50FC801707828B8004FB006EDBA3760CB910FCC57A37` |
+| `backend/app/services/learning_progress_service.py` | `3F5C5402270FCA21DD6785B32ECD61EDAF69C51EED603949E1D73FB112671F5A` |
+| `backend/app/services/question_service.py` | `7C02D3DECAA4F344D30C5E8EA8EF8BD3C51A11D410132190FBAF4E96BE6A5D4F` |
+| `backend/app/services/quiz_attempt_service.py` | `E85120C6F061C72871166FE3F8063F3E9B2441A9DE8A90792D7870CE3343B799` |
+| `backend/app/services/quiz_service.py` | `3D583BBA605B63F4B8FFB679AA7AF17090164628E1A52BAC0A3FEE6854592540` |
+| `backend/app/services/recommendation_lifecycle.py` | `4B273102111370C1A0348BB5939BEA7D0C0E5E1C2142F39686B7CAF50C740611` |
+| `backend/app/services/recommendation_service.py` | `5C12D97E6053C019AEEB4998A0F21A3DA9A364B15E887478599E2423C8D8F38B` |
+| `backend/app/services/targeted_revision_service.py` | `2A507925E4D0D64763116DD101D2D3A32CB53F3DBF401ABBB5F212C93C21E8DD` |
+| `backend/app/services/topic_mastery_service.py` | `6164299C3670F59FF2EE03A07A771B3D682ADDF17119E189BF70A8F4CBE45DC2` |
+| `backend/app/services/topic_service.py` | `CF201DF0C93149F81EB47CACC5B9B693FD5B9F901DC20FBF34C1D23757121952` |
+| `backend/app/services/user_service.py` | `27720143E54D6FDFD33E29ED75ED3182452BFB24814FDDD2614FD40D375D3672` |
+
+### Accepted isolated database checkpoint
+
+- Database: learnova_integration_test.
+- Migration revision: a113b2a9e701.
+- Accepted table row fingerprints: 23.
+- Original database: neondb; activation and migration deployment remain unauthorized.
+- Fingerprints below are inherited accepted evidence, not newly queried during A11.9B.
+
+| Table | Accepted row-content SHA256 |
+|---|---|
+| `ai_conversations` | `83fad0e772f9441ade145ed31e2374c0c6d43ddcddf2d734aa34711e5bd169bf` |
+| `ai_messages` | `48141e60597fee7214d80fd868619238764c74f6610e8321a75a2dec332fe0a2` |
+| `ai_practice_attempts` | `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945` |
+| `alembic_version` | `4f53d8a4c940a90f10cec9f87e6b0257be7cd13874b0d3b56c67c5925e679f35` |
+| `categories` | `39dcd957414fb5f802afcfd1c048e0bf6214cf4c740c2bd815f93ef43e35e0cc` |
+| `course_enrollments` | `3d8bd90e0f0ac3da070fda529bb8b7683df0410d5cc2b23818394d8865eced27` |
+| `courses` | `abfdbe5ac59f1a0cfb104bb67a0db213fb333f92dde396193b2052133cfacd3a` |
+| `diagnostic_assessments` | `9fa27c98b8a4713168fe4ac58f14f05f0d579940cca9c19e08cf5f56ca8d571f` |
+| `exam_attempts` | `939bfc0f6d0c31d5a537e94c3cdf1f3102c440af2f26481e46c00895c01a31ec` |
+| `learner_analysis_snapshots` | `093932b5be98c41f2e52e800b208e6c177bbdf4afd4368638878b493286505d3` |
+| `learner_profiles` | `f66c5b1e6dd257c5008294937496752a6e2c8322d74c99bbbceca653c4a379c2` |
+| `learning_materials` | `b0bfeeb2264a0c195d6df9a204335ee34d33b92460cf8e8194f5704b5e799354` |
+| `learning_progress` | `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945` |
+| `questions` | `5d75143ffdd9794304d881feb8bfc2a84c6f5ffe17f9d116512a0e4a7ec1f7e9` |
+| `quiz_answers` | `7f8d6679c120912c2b21d937eb05126b8d298b4b3cf024af907af1b7171305ca` |
+| `quiz_attempts` | `4d13676c8f73ddd6ba73a32d799c706776baa4edd14f5bd2104175566568ca22` |
+| `quizzes` | `6c800e5bd94c57e12dcf3762bb39b360742af634d3cae293f4db738f41ac8492` |
+| `recommendations` | `dc8375dcd88faca956c7de031a753df5f9eef96f3e36db7d80d6a75398e89b8c` |
+| `targeted_revision_answers` | `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945` |
+| `targeted_revision_attempts` | `28a345d297454f4c0b66636a1a534c3de97e1892f4475e9d05bab95d0eff70e1` |
+| `topic_mastery` | `cf99d78675f7ff01aa8abe523b98a0c56937c5f6e7bd26dbe979ff6bf6a6c250` |
+| `topics` | `81d673ffda56b9a59e851e0b062beb01b1321355f6dc39538a4f252206296bc1` |
+| `users` | `bffcbb11093aa227fb2e9fc1ddd3b8a0dd08989f1386bc27c884d40966f5ff0b` |
+
+### Remaining limitations and deployment boundaries
+
+- Static connectivity does not establish every execution branch.
+- Focused authenticated integration used a Python course fixture.
+- Nine prerequisite mastery records were prepared as rollback fixtures.
+- Selected-topic mastery transitions came from actual authenticated quiz submissions.
+- Real authentication used a rollback database dependency override.
+- Examination regression used all-correct answers.
+- A low examination score reducing planning mastery was not independently established by A11.8B.
+- PostgreSQL sequence restoration was not established.
+- Live external AI provider requests were outside A11.8B.
+- Original database compatibility and activation remain pending.
+- Curriculum metadata completeness and learning material coverage remain separate concerns.
+- Frontend integration and end-to-end verification remain pending.
+- Original database historical mastery and examination reconciliation remain pending.
+- Clean-environment dependency installation and complete migration deployment verification remain pending.
+- Examination non-prefix topic completion versus syllabus-prefix selection policy requires separate review.
+- Learning material and personalization metadata coverage are not expanded by A11.
+- Legacy incomplete targeted revision snapshots were not historically backfilled.
+- Standalone partial-answer and foreign examination-history semantics are not universally certified.
+- Live generated explanation accuracy, explicit fallback provenance and provider performance remain outside A11 acceptance.
+- Concurrent profile and enrollment modifications and every connection-loss failure boundary remain outside verified scope.
+- Historical verification scripts are not equivalent to a complete maintained automated regression suite.
+- Static and runtime connectivity acceptance does not establish full production readiness.
+
+### Next integration roadmap
+
+A11.9C: independently verify the permanent audit append, backup, evidence chain, finding register and repository integrity.
+
+A12: inspect current frontend contracts and connect existing screens to accepted backend behavior. Include profile onboarding, diagnostic assessments, ordinary quizzes, adaptive practice and explanations, academic progress, targeted revision, stage examinations, recommendations and conversational tutor.
+
+A13: verify complete learner journeys, course and ownership isolation, persistence, error handling, adaptive feedback and authorized deployment readiness.
+
+No original database migration, historical recalculation or production deployment is authorized by this documentation checkpoint.
+
+<!-- END_LEARNOVA_A11_FINAL_CHECKPOINT_V1 -->

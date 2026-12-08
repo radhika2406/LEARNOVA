@@ -1,3 +1,4 @@
+from sqlalchemy import Index, CheckConstraint, text
 from datetime import datetime, timezone
 
 from sqlalchemy import (
@@ -14,6 +15,22 @@ from app.db.database import Base
 
 class Recommendation(Base):
     __tablename__ = "recommendations"
+
+    __table_args__ = (
+        Index(
+            'uq_recommendations_active_ai_scope',
+            "user_id",
+            "course_id",
+            "topic_id",
+            unique=True,
+            postgresql_where=text("recommendation_type = 'ai_study_plan' AND status IN ('pending', 'accepted')"),
+        ),
+        CheckConstraint(
+            "NOT (recommendation_type = 'ai_study_plan' AND status IN ('pending', 'accepted')) OR (user_id IS NOT NULL AND course_id IS NOT NULL AND topic_id IS NOT NULL)",
+            name='ck_recommendations_active_ai_scope',
+        ),
+    )
+
 
     id: Mapped[int] = mapped_column(
         primary_key=True,

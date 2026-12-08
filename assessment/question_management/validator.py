@@ -10,7 +10,7 @@ from ai_engine.common.course_config import COURSES, list_courses
 from assessment.question_management.loader import (
     load_course_syllabus,
     load_course_topics,
-    load_course_questions,
+    _load_course_questions_unvalidated,
 )
 
 VALID_DIFFICULTIES = {"easy", "medium", "hard"}
@@ -280,7 +280,7 @@ def validate_course(course_id: str) -> Tuple[bool, List[str], Dict[str, Any]]:
 
     # 3. Load questions
     try:
-        questions = load_course_questions(course_id)
+        questions = _load_course_questions_unvalidated(course_id)
         stats["question_count"] = len(questions)
     except Exception as e:
         errors.append(f"Failed to load questions for {course_id}: {str(e)}")
@@ -360,7 +360,7 @@ def validate_all_courses() -> Tuple[bool, List[str], Dict[str, Any]]:
 
         # Cross-course ID uniqueness
         try:
-            questions = load_course_questions(course_id)
+            questions = _load_course_questions_unvalidated(course_id)
             for qid in questions:
                 if qid in global_qids:
                     all_errors.append(f"Global duplicate question ID detected: {qid}")

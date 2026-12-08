@@ -10,6 +10,7 @@ from app.schemas.learner_profile import (
     LearnerProfileResponse,
 )
 from app.services.learner_profile_service import (
+    ProfileValidationError,
     create_learner_profile,
     get_learner_profile_by_user,
     update_learner_profile,
@@ -36,6 +37,11 @@ def create_profile(
             db=db,
             user_id=current_user.id,
             profile_data=profile_data
+        )
+    except ProfileValidationError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error)
         )
     except ValueError as error:
         raise HTTPException(
@@ -85,6 +91,11 @@ def update_my_profile(
             db=db,
             user_id=current_user.id,
             profile_data=profile_data
+        )
+    except ProfileValidationError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error)
         )
     except LookupError as error:
         raise HTTPException(

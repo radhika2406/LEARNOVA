@@ -8,11 +8,16 @@ Returns a list of error messages. An empty list means valid.
 """
 
 from ai_engine.common.course_config import get_course
-from ai_engine.common.schemas import (
-    LEVELS,
-    MIN_DAILY_MINUTES,
-    MAX_DAILY_MINUTES,
-)
+from ai_engine.common.schemas import LEVELS
+
+
+# Learner profile duration contract shared with the backend.
+# Do not change the standalone planner's budget semantics.
+MIN_PROFILE_DAILY_MINUTES = 1
+MAX_PROFILE_DAILY_MINUTES = 1440
+
+MIN_DAILY_MINUTES = MIN_PROFILE_DAILY_MINUTES
+MAX_DAILY_MINUTES = MAX_PROFILE_DAILY_MINUTES
 
 
 def validate_profile(profile):
@@ -48,12 +53,12 @@ def validate_profile(profile):
     if (
         isinstance(minutes, bool)
         or not isinstance(minutes, int)
-        or minutes < MIN_DAILY_MINUTES
-        or minutes > MAX_DAILY_MINUTES
+        or minutes < MIN_PROFILE_DAILY_MINUTES
+        or minutes > MAX_PROFILE_DAILY_MINUTES
     ):
         errors.append(
             f"daily_minutes must be a whole number from "
-            f"{MIN_DAILY_MINUTES} to {MAX_DAILY_MINUTES}"
+            f"{MIN_PROFILE_DAILY_MINUTES} to {MAX_PROFILE_DAILY_MINUTES}"
         )
 
     return errors

@@ -5,11 +5,15 @@ from sqlalchemy.orm import Session
 from app.models.course import Course
 from app.models.topic import Topic
 from app.models.topic_mastery import TopicMastery
+from app.services.topic_mastery_service import (
+    acquire_mastery_transaction_lock,
+    recalculate_weighted_topic_mastery,
+)
 from app.models.diagnostic_assessment import DiagnosticAssessment
 
-from assessment.scoring.initial_assessment import (
-    generate_initial_assessment,
-    evaluate_initial_assessment,
+from ai_engine.learner_analysis.diagnostic_workflow import (
+    start_diagnostic_assessment as start_ai_diagnostic,
+    submit_diagnostic_assessment as submit_ai_diagnostic,
 )
 
 
@@ -25,7 +29,7 @@ def start_diagnostic_assessment(
     if not course:
         raise LookupError("Course not found")
 
-    assessment = generate_initial_assessment(
+    assessment = start_ai_diagnostic(
         course.course_code
     )
 
@@ -63,6 +67,7 @@ def update_topic_mastery_from_diagnostic(
     course_id,
     topic_results
 ):
+    acquire_mastery_transaction_lock(db, user_id)
     assessed_at = datetime.now(timezone.utc)
 
     for source_topic_id, result in topic_results.items():
@@ -76,12 +81,23 @@ def update_topic_mastery_from_diagnostic(
                 f"Topic not found: {source_topic_id}"
             )
 
-        score = float(result["score_pct"])
+        import math
+
+        raw_score = result["score_pct"]
+
+        if (
+            type(raw_score) not in (int, float)
+            or not math.isfinite(raw_score)
+            or not 0 <= raw_score <= 100
+        ):
+            raise ValueError("Invalid diagnostic mastery evidence.")
+
+        score = float(raw_score)
 
         mastery = db.query(TopicMastery).filter(
             TopicMastery.user_id == user_id,
             TopicMastery.topic_id == topic.id
-        ).first()
+        ).populate_existing().first()
 
         if mastery:
             # Preserve the highest diagnostic score.
@@ -95,19 +111,6 @@ def update_topic_mastery_from_diagnostic(
                     score
                 )
 
-            # Recalculate quiz average independently.
-            quiz_attempts = int(mastery.quizzes_attempted or 0)
-            quiz_score_sum = float(mastery.quiz_score_sum or 0.0)
-
-            if quiz_attempts > 0:
-                quiz_average = quiz_score_sum / quiz_attempts
-                combined_score = (
-                    float(mastery.diagnostic_score) + quiz_average
-                ) / 2
-            else:
-                combined_score = float(mastery.diagnostic_score)
-
-            mastery.mastery_score = round(combined_score, 2)
             mastery.last_assessed_at = assessed_at
 
         else:
@@ -122,6 +125,8 @@ def update_topic_mastery_from_diagnostic(
             )
             db.add(mastery)
 
+        recalculate_weighted_topic_mastery(db, mastery)
+
 
 def submit_diagnostic_assessment(
     db: Session,
@@ -129,34 +134,42 @@ def submit_diagnostic_assessment(
     assessment_id: str,
     answers: dict
 ):
-    record = db.query(DiagnosticAssessment).filter(
-        DiagnosticAssessment.assessment_id == assessment_id,
-        DiagnosticAssessment.user_id == user_id,
-    ).first()
+    try:
+        acquire_mastery_transaction_lock(db, user_id)
+        record = db.query(DiagnosticAssessment).filter(
+            DiagnosticAssessment.assessment_id == assessment_id,
+            DiagnosticAssessment.user_id == user_id,
+        ).populate_existing().first()
 
-    if not record:
-        raise LookupError("Assessment not found")
+        if not record:
+            raise LookupError("Assessment not found")
 
-    if record.status == "submitted":
-        raise ValueError(
-            "This assessment has already been submitted"
+        if record.status == "submitted":
+            raise ValueError(
+                "This assessment has already been submitted"
+            )
+
+        course = db.query(Course).filter(
+            Course.id == record.course_id
+        ).first()
+
+        if not course:
+            raise LookupError("Course not found")
+
+        workflow_result = submit_ai_diagnostic(
+            learner_id=str(user_id),
+            course_id=course.course_code,
+            answers=answers,
+            assessment=record.assessment_data,
         )
 
-    course = db.query(Course).filter(
-        Course.id == record.course_id
-    ).first()
+        # Preserve the existing flat assessment response
+        # while adding the original diagnostic report.
+        result = {
+            **workflow_result["assessment_result"],
+            "diagnostic_report": workflow_result["diagnostic_report"],
+        }
 
-    if not course:
-        raise LookupError("Course not found")
-
-    result = evaluate_initial_assessment(
-        learner_id=str(user_id),
-        course_id=course.course_code,
-        answers=answers,
-        assessment=record.assessment_data,
-    )
-
-    try:
         # Update topic mastery from the diagnostic result.
         update_topic_mastery_from_diagnostic(
             db=db,
@@ -174,8 +187,8 @@ def submit_diagnostic_assessment(
         db.commit()
         db.refresh(record)
 
+
+        return result
     except Exception:
         db.rollback()
         raise
-
-    return result

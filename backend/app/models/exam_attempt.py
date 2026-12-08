@@ -1,3 +1,4 @@
+from sqlalchemy import UniqueConstraint
 from datetime import datetime, timezone
 from sqlalchemy import (
     DateTime, ForeignKey, Integer, JSON, String
@@ -9,6 +10,9 @@ from app.db.database import Base
 
 class ExamAttempt(Base):
     __tablename__ = "exam_attempts"
+    __table_args__ = (
+        UniqueConstraint('user_id', 'course_id', 'stage', 'attempt_number', name='uq_exam_attempts_user_course_stage_number'),
+    )
 
     id: Mapped[int] = mapped_column(
         Integer, primary_key=True, index=True

@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field, ConfigDict
+from pydantic import field_validator
 
 class LearnerProfileCreate(BaseModel):
     # Existing fields
@@ -25,6 +26,36 @@ class LearnerProfileCreate(BaseModel):
     custom_answers: dict[str, str] = Field(default_factory=dict)
 
 
+    @field_validator(
+        "course_id",
+        "daily_study_minutes",
+        mode="before",
+    )
+    @classmethod
+    def validate_integer_input(cls, value):
+        """Reject unsafe integer coercion."""
+        if value is None:
+            return value
+
+        if isinstance(value, bool):
+            raise ValueError(
+                "Boolean values are not valid integers"
+            )
+
+        if isinstance(value, int):
+            return value
+
+        if isinstance(value, str):
+            value = value.strip()
+
+            if value and value.isascii() and value.isdigit():
+                return int(value)
+
+        raise ValueError(
+            "Expected an integer or an integer string"
+        )
+
+
 class LearnerProfileUpdate(BaseModel):
     # Existing fields
     learner_category: str | None = Field(default=None, min_length=2, max_length=100)
@@ -48,6 +79,54 @@ class LearnerProfileUpdate(BaseModel):
     learning_target: str | None = Field(default=None, max_length=200)
 
     custom_answers: dict[str, str] | None = None
+
+
+    @field_validator(
+        "course_id",
+        "daily_study_minutes",
+        mode="before",
+    )
+    @classmethod
+    def validate_integer_input(cls, value):
+        """Reject unsafe integer coercion."""
+        if value is None:
+            return value
+
+        if isinstance(value, bool):
+            raise ValueError(
+                "Boolean values are not valid integers"
+            )
+
+        if isinstance(value, int):
+            return value
+
+        if isinstance(value, str):
+            value = value.strip()
+
+            if value and value.isascii() and value.isdigit():
+                return int(value)
+
+        raise ValueError(
+            "Expected an integer or an integer string"
+        )
+
+
+    @field_validator(
+        "learner_category",
+        "current_level",
+        "daily_study_minutes",
+        "learning_goal",
+        mode="before",
+    )
+    @classmethod
+    def reject_explicit_null(cls, value):
+        """Allow omitted PATCH fields, but reject explicit null."""
+        if value is None:
+            raise ValueError(
+                "This field cannot be explicitly null"
+            )
+
+        return value
 
 
 class LearnerProfileResponse(BaseModel):

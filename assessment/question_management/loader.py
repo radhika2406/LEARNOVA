@@ -104,7 +104,7 @@ def load_course_topics(course_id: str) -> List[Dict[str, Any]]:
     return [_normalize_topic(t) for t in topics]
 
 
-def load_course_questions(course_id: str) -> Dict[str, Dict[str, str]]:
+def _load_course_questions_unvalidated(course_id: str) -> Dict[str, Dict[str, str]]:
     """
     Load questions.csv for a course.
     Returns a dictionary mapping question_id -> question row dictionary.
@@ -142,6 +142,49 @@ def load_course_questions(course_id: str) -> Dict[str, Dict[str, str]]:
                 row["topic"] = row["topic_id"]
             questions[qid] = row
     return questions
+
+
+def load_course_questions(
+    course_id: str
+) -> Dict[str, Dict[str, str]]:
+    """Load a course question bank and reject invalid records."""
+    # Local import avoids the validator/loader import cycle.
+    from assessment.question_management.validator import (
+        validate_question,
+    )
+
+    questions = _load_course_questions_unvalidated(course_id)
+    topics = load_course_topics(course_id)
+
+    topic_ids = [
+        topic.get("id") or topic.get("topic_id")
+        for topic in topics
+    ]
+
+    if not topic_ids or any(not topic_id for topic_id in topic_ids):
+        raise ValueError(
+            f"Invalid or empty curriculum topics for {course_id}."
+        )
+
+    errors = []
+
+    for question in questions.values():
+        errors.extend(
+            validate_question(
+                question,
+                valid_topics=topic_ids,
+                expected_course=course_id,
+            )
+        )
+
+    if errors:
+        raise ValueError(
+            f"Invalid question bank for {course_id}: "
+            + "; ".join(errors)
+        )
+
+    return questions
+
 
 
 def load_all_questions() -> Dict[str, Dict[str, str]]:

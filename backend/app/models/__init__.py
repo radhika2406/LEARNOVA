@@ -19,3 +19,5 @@ from app.models.exam_attempt import ExamAttempt
 from app.models.learner_analysis_snapshot import LearnerAnalysisSnapshot
 from app.models.targeted_revision_attempt import TargetedRevisionAttempt
 from app.models.targeted_revision_answer import TargetedRevisionAnswer
+
+from app.models.ai_practice_attempt import AIPracticeAttempt

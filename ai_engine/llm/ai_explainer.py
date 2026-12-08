@@ -13,13 +13,24 @@ import urllib.request
 def call_llm(prompt: str, timeout: int = 10) -> str | None:
     """Call Gemini and return generated text, or None on failure."""
 
-    api_key = os.environ.get("LLM_API_KEY")
-    if not api_key or not api_key.strip():
+    api_key = (
+        os.getenv("GEMINI_API_KEY", "").strip()
+        or os.getenv("LLM_API_KEY", "").strip()
+    )
+
+    if not api_key:
+        return None
+
+    model = os.getenv(
+        "GEMINI_MODEL", "gemini-3.8-flash"
+    ).strip().removeprefix("models/")
+
+    if not model:
         return None
 
     endpoint = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        "gemini-3.6-flash:generateContent"
+        f"{model}:generateContent"
     )
 
     payload = {
@@ -52,17 +63,32 @@ def call_llm(prompt: str, timeout: int = 10) -> str | None:
 
             data = json.loads(response.read().decode("utf-8"))
 
-        candidates = data.get("candidates", [])
-        if not candidates:
+        if not isinstance(data, dict):
+            return None
+
+        candidates = data.get("candidates")
+
+        if not isinstance(candidates, list) or not candidates:
             return None
 
         candidate = candidates[0]
+
+        if not isinstance(candidate, dict):
+            return None
 
         # Do not accept truncated or blocked responses.
         if candidate.get("finishReason") != "STOP":
             return None
 
-        parts = candidate.get("content", {}).get("parts", [])
+        content = candidate.get("content")
+
+        if not isinstance(content, dict):
+            return None
+
+        parts = content.get("parts")
+
+        if not isinstance(parts, list):
+            return None
 
         # Collect visible text, ignoring internal thought parts.
         visible_text = [
@@ -96,7 +122,7 @@ def explain_wrong_answer(
     )
 
     prompt = (
-        "You are a helpful Python tutor for beginners.\n"
+        "You are a helpful educational tutor for learners.\n"
         "Explain the learner's mistake accurately and kindly.\n"
         "Use only the information supported by the question and key concept.\n"
         "Do not invent facts or change the correct answer.\n"

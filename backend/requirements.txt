@@ -7,3 +7,4 @@ PyJWT
 google-auth==2.62.2
 httpx
 python-multipart
+pwdlib[argon2]==0.3.1

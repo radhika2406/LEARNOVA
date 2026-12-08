@@ -179,14 +179,44 @@ def generate_ai_response(
                 "Gemini could not generate a response. Please try again."
             )
 
-        candidates = data.get("candidates", [])
-
-        if not candidates:
+        if not isinstance(data, dict):
             raise AIProviderUnavailable(
-                "Gemini did not return a response. Try again."
+                "Gemini returned an invalid response."
             )
 
-        parts = candidates[0].get("content", {}).get("parts", [])
+        candidates = data.get("candidates")
+
+        if not isinstance(candidates, list) or not candidates:
+            raise AIProviderUnavailable(
+                "Gemini did not return a valid response. Try again."
+            )
+
+        candidate = candidates[0]
+
+        if not isinstance(candidate, dict):
+            raise AIProviderUnavailable(
+                "Gemini returned an invalid response."
+            )
+
+        # Do not persist truncated, blocked, or unfinished responses.
+        if candidate.get("finishReason") != "STOP":
+            raise AIProviderUnavailable(
+                "Gemini did not complete its response. Please try again."
+            )
+
+        content = candidate.get("content")
+
+        if not isinstance(content, dict):
+            raise AIProviderUnavailable(
+                "Gemini returned an invalid response."
+            )
+
+        parts = content.get("parts")
+
+        if not isinstance(parts, list):
+            raise AIProviderUnavailable(
+                "Gemini returned an invalid response."
+            )
 
         response_text = "\n".join(
             part["text"].strip()

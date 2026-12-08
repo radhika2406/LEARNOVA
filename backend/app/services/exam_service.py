@@ -1,7 +1,12 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
+
+from app.services.topic_mastery_service import (
+    acquire_mastery_transaction_lock,
+)
 
 from app.models.course import Course
 from app.models.topic import Topic
@@ -86,190 +91,70 @@ def _get_public_questions(questions):
     return public_questions
 
 
-def start_stage_exam(
-    db: Session,
-    user_id: int,
-    course_id: int,
-    stage: str
-):
-    course = (
-        db.query(Course)
-        .filter(Course.id == course_id)
-        .first()
-    )
-
-    if not course:
-        raise LookupError("Course not found")
-
-    if stage not in STAGE_METADATA:
-        raise ValueError(f"Invalid exam stage: {stage}")
-
-    completed_topic_ids = get_completed_topic_ids(
-        db, user_id, course_id
-    )
-
-    exam_history = get_exam_history(
-        db, user_id, course_id
-    )
-
-    previous_attempts = (
-        db.query(ExamAttempt)
-        .filter(
-            ExamAttempt.user_id == user_id,
-            ExamAttempt.course_id == course_id,
-            ExamAttempt.stage == stage
-        )
-        .count()
-    )
-
-    attempt_number = previous_attempts + 1
-
-    exam = generate_stage_exam(
-        course_id=course.course_code,
-        stage=stage,
-        completed_topic_ids=completed_topic_ids,
-        exam_history=exam_history,
-        learner_id=str(user_id),
-    )
-
-    questions = exam["questions"]
-
-    question_map = {}
-
-    for question in questions:
-        question_id = _get_question_id(question)
-
-        if not question_id:
-            raise ValueError(
-                "A generated exam question is missing its ID."
-            )
-
-        question_map[str(question_id)] = question
-
-    if len(question_map) != len(questions):
-        raise ValueError(
-            "Generated exam contains duplicate question IDs."
-        )
-
-    exam_id = uuid4().hex
-
-    record = ExamAttempt(
-        exam_id=exam_id,
-        user_id=user_id,
-        course_id=course_id,
-        stage=stage,
-        attempt_number=attempt_number,
-        exam_data={
-            **exam,
-            "questions": questions,
-        },
-        status="pending",
-    )
-
+def start_stage_exam(db: Session, user_id: int, course_id: int, stage: str):
     try:
+        acquire_mastery_transaction_lock(db, user_id)
+        course = db.query(Course).filter(Course.id == course_id).first()
+        if not course:
+            raise LookupError('Course not found')
+        if stage not in STAGE_METADATA:
+            raise ValueError(f'Invalid exam stage: {stage}')
+        completed_topic_ids = get_completed_topic_ids(db, user_id, course_id)
+        exam_history = get_exam_history(db, user_id, course_id)
+        highest_attempt_number = db.query(func.max(ExamAttempt.attempt_number)).filter(ExamAttempt.user_id == user_id, ExamAttempt.course_id == course_id, ExamAttempt.stage == stage).scalar()
+        attempt_number = (highest_attempt_number or 0) + 1
+        exam = generate_stage_exam(course_id=course.course_code, stage=stage, completed_topic_ids=completed_topic_ids, exam_history=exam_history, learner_id=str(user_id))
+        questions = exam['questions']
+        question_map = {}
+        for question in questions:
+            question_id = _get_question_id(question)
+            if not question_id:
+                raise ValueError('A generated exam question is missing its ID.')
+            question_map[str(question_id)] = question
+        if len(question_map) != len(questions):
+            raise ValueError('Generated exam contains duplicate question IDs.')
+        exam_id = uuid4().hex
+        record = ExamAttempt(exam_id=exam_id, user_id=user_id, course_id=course_id, stage=stage, attempt_number=attempt_number, exam_data={**exam, 'questions': questions}, status='pending')
         db.add(record)
         db.commit()
         db.refresh(record)
+        return {'exam_id': record.exam_id, 'course_id': course_id, 'course_name': course.course_name if hasattr(course, 'course_name') else course.course_code, 'exam_title': exam['exam_title'], 'stage': exam['stage'], 'difficulty': exam['difficulty'], 'attempt_number': attempt_number, 'total_questions': exam['total_questions'], 'questions': _get_public_questions(questions), 'status': record.status}
     except Exception:
         db.rollback()
         raise
 
-    return {
-        "exam_id": record.exam_id,
-        "course_id": course_id,
-        "course_name": course.course_name
-        if hasattr(course, "course_name")
-        else course.course_code,
-        "exam_title": exam["exam_title"],
-        "stage": exam["stage"],
-        "difficulty": exam["difficulty"],
-        "attempt_number": attempt_number,
-        "total_questions": exam["total_questions"],
-        "questions": _get_public_questions(questions),
-        "status": record.status,
-    }
 
-
-def submit_stage_exam(
-    db: Session,
-    user_id: int,
-    exam_id: str,
-    answers: dict
-):
-    record = (
-        db.query(ExamAttempt)
-        .filter(
-            ExamAttempt.exam_id == exam_id,
-            ExamAttempt.user_id == user_id,
-        )
-        .first()
-    )
-
-    if not record:
-        raise LookupError("Exam not found")
-
-    if record.status == "submitted":
-        raise ValueError("This exam has already been submitted.")
-
-    course = (
-        db.query(Course)
-        .filter(Course.id == record.course_id)
-        .first()
-    )
-
-    if not course:
-        raise LookupError("Course not found")
-
-    questions = record.exam_data["questions"]
-
-    question_map = {
-        str(_get_question_id(question)): question
-        for question in questions
-    }
-
-    unknown_ids = set(answers) - set(question_map)
-
-    if unknown_ids:
-        raise ValueError(
-            f"Unknown question IDs: {sorted(unknown_ids)}"
-        )
-
-    for question_id, answer in answers.items():
-        if answer is not None and answer not in {"a", "b", "c", "d"}:
-            raise ValueError(
-                f"Invalid answer for question {question_id}. "
-                "Use a, b, c, d or null."
-            )
-
-    # Include every exam question.
-    # Unanswered questions will be evaluated as skipped.
-    complete_answers = {
-       question_id: answers.get(question_id)
-       for question_id in question_map
-    }
-
-    result = record_exam_attempt(
-       learner_id=str(user_id),
-       course_id=course.course_code,
-       stage=record.stage,
-       answers=complete_answers,
-       questions=question_map,
-       attempt_number=record.attempt_number,
-    )
-
-    record.answers = complete_answers
-    record.result = result
-    record.status = "submitted"
-    record.submitted_at = datetime.now(timezone.utc)
-
+def submit_stage_exam(db: Session, user_id: int, exam_id: str, answers: dict):
     try:
+        acquire_mastery_transaction_lock(db, user_id)
+        record = db.query(ExamAttempt).filter(ExamAttempt.exam_id == exam_id, ExamAttempt.user_id == user_id).populate_existing().first()
+        if not record:
+            raise LookupError('Exam not found')
+        if record.status == 'submitted':
+            raise ValueError('This exam has already been submitted.')
+        course = db.query(Course).filter(Course.id == record.course_id).first()
+        if not course:
+            raise LookupError('Course not found')
+        questions = record.exam_data['questions']
+        question_map = {str(_get_question_id(question)): question for question in questions}
+        unknown_ids = set(answers) - set(question_map)
+        if unknown_ids:
+            raise ValueError(f'Unknown question IDs: {sorted(unknown_ids)}')
+        for question_id, answer in answers.items():
+            if answer is not None and answer not in {'a', 'b', 'c', 'd'}:
+                raise ValueError(f'Invalid answer for question {question_id}. Use a, b, c, d or null.')
+        complete_answers = {question_id: answers.get(question_id) for question_id in question_map}
+        result = record_exam_attempt(learner_id=str(user_id), course_id=course.course_code, stage=record.stage, answers=complete_answers, questions=question_map, attempt_number=record.attempt_number)
+        record.answers = complete_answers
+        record.result = result
+        record.status = 'submitted'
+        record.submitted_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(record)
+        return result
     except Exception:
         db.rollback()
         raise
-
-    return result
 
 
 def get_my_exam_attempts(

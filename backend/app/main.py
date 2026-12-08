@@ -63,6 +63,9 @@ app.include_router(diagnostic_assessment.router)
 app.include_router(exam.router)
 app.include_router(targeted_revision.router)
 
+from app.routers import ai_practice
+app.include_router(ai_practice.router)
+
 @app.get("/")
 def root():
     return {"message": "Personalized AI Learning System API is running"}

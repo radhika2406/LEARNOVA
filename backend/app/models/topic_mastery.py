@@ -1,3 +1,4 @@
+from sqlalchemy import UniqueConstraint
 from datetime import datetime, timezone
 
 from sqlalchemy import Integer, Float, DateTime, ForeignKey
@@ -8,6 +9,9 @@ from app.db.database import Base
 
 class TopicMastery(Base):
     __tablename__ = "topic_mastery"
+    __table_args__ = (
+        UniqueConstraint('user_id', 'topic_id', name='uq_topic_mastery_user_topic'),
+    )
 
     id: Mapped[int] = mapped_column(
         primary_key=True,

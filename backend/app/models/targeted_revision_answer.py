@@ -1,3 +1,4 @@
+from sqlalchemy import UniqueConstraint
 from datetime import datetime, timezone
 
 from sqlalchemy import (
@@ -14,6 +15,9 @@ from app.db.database import Base
 
 class TargetedRevisionAnswer(Base):
     __tablename__ = "targeted_revision_answers"
+    __table_args__ = (
+        UniqueConstraint('attempt_id', 'question_id', name='uq_revision_answers_attempt_question'),
+    )
 
     id: Mapped[int] = mapped_column(
         primary_key=True,
