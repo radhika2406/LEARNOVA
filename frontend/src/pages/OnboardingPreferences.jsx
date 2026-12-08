@@ -41,9 +41,9 @@ const options = {
 
   currentLevel: [
     "Complete Beginner",
-    "Beginner",
-    "Intermediate",
-    "Advanced",
+    "beginner",
+    "intermediate",
+    "advanced",
     "Expert",
     "Not Sure",
     "Other",

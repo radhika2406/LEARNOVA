@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate, Link } from "react-router-dom";
 import {
   LayoutDashboard,
+  Bot,
+  BrainCircuit,
   BookOpen,
   FileText,
   ClipboardList,
@@ -33,8 +35,14 @@ function DashboardLayout({ title, subtitle, children }) {
 
   const navigation = [
     { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+    {
+      name: "Learner Analytics",
+      path: "/learner-analytics",
+      icon: BrainCircuit,
+    },
     { name: "My Courses", path: "/courses", icon: BookOpen },
     { name: "Learning Materials", path: "/materials", icon: FileText },
+    { name: "AI Tutor", path: "/ai-tutor", icon: Bot },
     { name: "Quizzes", path: "/quizzes", icon: ClipboardList },
     { name: "Quiz History", path: "/quiz-history", icon: ClipboardList },
     { name: "Recommendations", path: "/recommendations", icon: Lightbulb },
